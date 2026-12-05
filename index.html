@@ -2,1667 +2,827 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Line Icon → SVG Stroke Code</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Icon to Stroke SVG</title>
 <style>
-  :root{
-    --bg:#0f1115; --panel:#181b22; --panel2:#1f232c; --line:#2b303b; --text:#e8eaf0; --muted:#8b93a5;
-    --accent:#5b8cff; --accent2:#3d6df0; --ok:#35c28a; --err:#ff6b6b; --warn:#f5b84b;
-  }
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-  header{padding:18px 24px;border-bottom:1px solid var(--line);display:flex;gap:16px;align-items:center;flex-wrap:wrap}
-  header h1{font-size:18px;margin:0;font-weight:650}
-  header small{color:var(--muted)}
-  main{display:grid;grid-template-columns:360px 1fr;gap:20px;padding:20px 24px;max-width:1500px;margin:0 auto}
-  @media (max-width:980px){main{grid-template-columns:1fr}}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
-  .card h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 12px;font-weight:600}
-  .stack{display:flex;flex-direction:column;gap:16px;min-width:0}
-  label{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px}
-  input[type=text],input[type=password],input[type=number],select,textarea{
-    width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit}
-  textarea{font:12px/1.5 ui-monospace,Consolas,monospace;min-height:240px;resize:vertical;white-space:pre}
-  button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer}
-  button:hover{border-color:#41495a}
-  button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
-  button.primary:hover{background:var(--accent2)}
-  button.danger{border-color:#6b3434;color:#ff9a9a}
-  button:disabled{opacity:.5;cursor:not-allowed}
-  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-  .row>*{flex:0 0 auto}
-  .grow{flex:1 1 auto!important}
-  .drop{border:2px dashed var(--line);border-radius:12px;padding:20px;text-align:center;color:var(--muted);cursor:pointer;transition:.15s}
-  .drop.over{border-color:var(--accent);color:var(--text);background:#1a2030}
-  .status{font-size:12px;min-height:20px;margin-top:10px;white-space:pre-wrap;word-break:break-word;max-height:240px;overflow:auto}
-  .status.err{color:var(--err)} .status.ok{color:var(--ok)}
-  .bar{height:6px;background:var(--panel2);border-radius:99px;overflow:hidden;margin-top:10px}
-  .bar>div{height:100%;width:0;background:var(--accent);transition:width .25s}
-  .list{display:flex;flex-direction:column;gap:6px;margin-top:12px;max-height:300px;overflow:auto}
-  .item{display:flex;align-items:center;gap:10px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;cursor:pointer;background:var(--panel2)}
-  .item.k{cursor:default;font-family:ui-monospace,Consolas,monospace;font-size:12px}
-  .item.sel{border-color:var(--accent);background:#1a2236}
-  .item img{width:36px;height:36px;object-fit:contain;background:#fff;border-radius:4px;flex:0 0 auto}
-  .item .nm{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
-  .badge{font-size:11px;padding:1px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted);flex:0 0 auto}
-  .badge.done{color:var(--ok);border-color:#235a45}
-  .badge.error{color:var(--err);border-color:#6b3434}
-  .badge.running{color:var(--warn);border-color:#6b5420}
-  .badge.skipped{color:var(--warn);border-color:#6b5420}
-  .x{border:0;background:transparent;padding:2px 6px;color:var(--muted)}
-  .tabs{display:flex;gap:4px;background:var(--panel2);padding:4px;border-radius:10px;width:max-content;max-width:100%;flex-wrap:wrap}
-  .card h2{overflow-wrap:anywhere}
-  .row>h2{flex:1 1 180px}
-  .row>.row{flex:0 1 auto;max-width:100%}
-  .tabs button{border:0;background:transparent;padding:6px 12px}
-  .tabs button.on{background:var(--accent);color:#fff}
-  .stagewrap{margin-top:14px}
-  .stage{position:relative;background:#fff;border-radius:10px;overflow:hidden;width:100%;max-height:560px;margin:auto;border:1px solid var(--line);user-select:none}
-  .stage>img,.stage>.svgbox{position:absolute;inset:0;width:100%;height:100%}
-  .stage>img{object-fit:contain}
-  .stage .svgbox svg{width:100%;height:100%;display:block}
-  .tag{position:absolute;top:8px;background:rgba(0,0,0,.65);color:#fff;font-size:11px;padding:2px 8px;border-radius:99px;z-index:3}
-  .divider{position:absolute;top:0;bottom:0;width:2px;background:var(--accent);z-index:2;pointer-events:none}
-  .divider::after{content:"⇆";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--accent);color:#fff;border-radius:99px;width:28px;height:28px;display:grid;place-items:center;font-size:14px}
-  .side{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  .overlay-red .svgbox svg *{stroke:#e5195a!important}
-  input[type=range]{width:100%;accent-color:var(--accent)}
-  .stats{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-  .pill{background:var(--panel2);border:1px solid var(--line);border-radius:99px;padding:2px 10px;font-size:12px;color:var(--muted)}
-  .pill b{color:var(--text)}
-  .check{display:flex;align-items:center;gap:8px;margin:8px 0 0;color:var(--text);font-size:13px}
-  .check label{margin:0;color:var(--text);font-size:13px}
-  .hint{font-size:12px;color:var(--muted);margin-top:8px}
-  .hidden{display:none!important}
-  .empty{padding:60px 20px;text-align:center;color:var(--muted)}
+:root{--bg:#eef0f3;--panel:#fff;--ink:#15181e;--mute:#646b78;--line:#dadde3;--acc:#2f55e6;--ok:#13803f;--bad:#c22f2f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,"Segoe UI",sans-serif}
+header{padding:14px 20px;background:var(--ink);color:#fff;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+header h1{font-size:18px;margin:0}header span{opacity:.7}
+main{display:grid;grid-template-columns:320px minmax(0,1fr);gap:14px;padding:14px;align-items:start}
+@media(max-width:820px){main{grid-template-columns:1fr}}
+section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
+h2{font-size:13px;margin:0 0 8px}
+button,select,input,textarea{font:inherit;color:inherit}
+button,select{border:1px solid var(--line);background:#fff;border-radius:7px;padding:6px 11px;cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button.on{background:var(--ink);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+input[type=password],input[type=text],input[type=number],textarea{border:1px solid var(--line);border-radius:7px;padding:6px 8px;width:100%}
+textarea{font:12px/1.45 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
+.row{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:7px 0}
+.keyrow{display:flex;gap:6px;margin-bottom:6px;align-items:center}
+.mute{color:var(--mute);font-size:12px}
+.models{max-height:170px;overflow:auto;border:1px solid var(--line);border-radius:7px;padding:6px 8px}
+.models label{display:block;font-size:12.5px}
+#drop{border:2px dashed #aab1bd;border-radius:9px;padding:20px;text-align:center;cursor:pointer}
+#drop.over{border-color:var(--acc);background:#eaf0ff}
+.queue{display:flex;gap:8px;overflow-x:auto;padding:8px 0 2px}
+.item{flex:0 0 96px;border:2px solid var(--line);border-radius:8px;padding:5px;text-align:center;cursor:pointer;position:relative;font-size:11px}
+.item.sel{border-color:var(--acc)}
+.item img{width:100%;height:62px;object-fit:contain}
+.item .x{position:absolute;top:0;right:0;padding:0 6px;border:0;background:#fff}
+.stage{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stage.one{grid-template-columns:minmax(0,560px);justify-content:center}
+@media(max-width:560px){.stage{grid-template-columns:1fr}}
+.box{position:relative;aspect-ratio:1;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:repeating-conic-gradient(#f1f2f4 0 25%,#fff 0 50%) 0 0/18px 18px;touch-action:none}
+.box.dark{background:#23262d}
+.box>*{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+figcaption{font-size:12px;color:var(--mute);margin-top:4px;text-align:center}
+figure{margin:0;min-width:0}
+.chips button{font-size:12px;padding:3px 9px}
+#log{max-height:150px;overflow:auto;font:11.5px/1.5 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.node{fill:#fff;stroke:var(--acc);cursor:move}.ctl{fill:var(--acc);cursor:move}.arm{stroke:var(--acc);opacity:.5;fill:none}
+.hit{fill:none;stroke:transparent;cursor:pointer;pointer-events:stroke}
 </style>
 </head>
 <body>
-<header>
-  <h1>Line Icon → SVG Stroke Code</h1>
-  <small>Multiple icon → Gemini diye editable stroke SVG (no image trace) → target match porjonto auto-correct → export / ZIP</small>
-</header>
-
+<header><h1>Icon → Stroke SVG</h1><span>Line icon din, editable stroke code nin</span></header>
 <main>
-  <!-- LEFT COLUMN -->
-  <div class="stack">
-    <section class="card">
-      <h2>1 · Icon images (multiple)</h2>
-      <div class="hint" id="needKey" style="margin:0 0 10px;color:var(--warn)">⚠ Age Gemini API key add koro (niche "3 · Gemini API keys" card e).</div>
-      <div class="drop" id="drop">Click, drag &amp; drop, ba <b>Ctrl+V</b> diye ek sathe onek image dao<br><small>PNG / JPG / WEBP</small></div>
-      <input type="file" id="file" accept="image/*" multiple class="hidden">
-      <div class="list" id="list"></div>
-      <div class="row" style="margin-top:12px">
-        <button class="primary grow" id="go" disabled>Convert all</button>
-        <button id="stop" class="danger hidden">Stop</button>
-      </div>
-      <div class="row" style="margin-top:8px">
-        <button id="goOne" disabled class="grow" title="Selected image ta notun kore shuru theke convert kore">Re-convert selected</button>
-        <button id="refine" disabled class="grow" title="Selected image er opor aro correct round chalay">Keep refining ↻</button>
-      </div>
-      <div class="row" style="margin-top:8px"><button id="clear" disabled class="grow">Clear all</button></div>
-      <div class="bar hidden" id="bar"><div id="barIn"></div></div>
-      <div class="hint hidden" id="timer"></div>
-      <div class="status" id="status"></div>
-    </section>
-
-    <section class="card">
-      <h2>2 · Settings</h2>
-      <label for="extra">Extra instruction (optional, sob image e lagbe)</label>
-      <input id="extra" type="text" placeholder="e.g. rounded caps, symmetrical">
-      <div class="row">
-        <div class="grow"><label for="target">Target match %</label><input type="number" id="target" min="50" max="100" step="1" value="100"></div>
-        <div class="grow"><label for="rounds">Max correct rounds / image (0 = unlimited)</label><input type="number" id="rounds" min="0" max="200" step="1" value="6"></div>
-      </div>
-      <div class="hint">Target e na pouchano porjonto ekta ekta kore round chole. Je model kono image e improve korte pare na, sheta oi image er jonno skip hoy. 100% = match 99.5% ba beshi.</div>
-      <div class="row">
-        <div class="grow"><label for="tlimit">Max time / image (minute)</label><input type="number" id="tlimit" min="0.2" max="60" step="0.5" value="3"></div>
-        <div class="grow"><label for="reqTimeout">Request timeout (sec)</label><input type="number" id="reqTimeout" min="10" max="600" step="5" value="90"></div>
-      </div>
-      <label for="par">Ek sathe koyta image convert hobe (parallel)</label>
-      <select id="par"><option value="1">1 (ekta ekta kore)</option><option value="2">2</option><option value="3" selected>3 (recommended)</option><option value="4">4</option><option value="5">5</option></select>
-      <div class="hint">Parallel e somoy onek kom lage, kintu ek sathe beshi API call jay, free tier e per-minute limit (429) beshi hote pare. Onek key thakle call gulo key te key te bhag hoye jay.</div>
-      <label for="split">Jotil icon (onek part)</label>
-      <select id="split">
-        <option value="auto" selected>Auto (recommended): jotil icon e part-wise, easy icon e normal (90% er niche hole part-wise diye abar try)</option>
-        <option value="always">Always part-wise (sob icon e)</option>
-        <option value="off">Off: sob icon pura ek sathe</option>
-      </select>
-      <div class="hint">Jotil icon (onek alada object ba onek line, jemon calendar + pig + pen) e protita object boro kore AI ke dewa hoy, tai coordinate/shape onek precise hoy. Shesh e pura icon abar check kore bhul thakle correct kore. Time ektu beshi lage.</div>
-      <label for="fallback">Backup: AI 90% e na pouchale</label>
-      <select id="fallback">
-        <option value="on" selected>90% er niche hole local trace (match sobcheye beshi)</option>
-        <option value="on80">80% er niche hole local trace (AI er clean line beshi rakhe)</option>
-        <option value="on70">70% er niche hole local trace</option>
-        <option value="off">Off: shudhu AI result (kokhono trace na)</option>
-      </select>
-      <div class="hint">Gemini limit/weak model er karone 90% er niche thakle, tool image theke stroke er majhkhaner line (centerline) ber kore editable stroke path banay. AI er cheye bhalo hole seta rakhe (Model e "local-trace" dekhabe). Filled/outline trace na, shudhu stroke line.</div>
-      <label for="think">Correction round e thinking</label>
-      <select id="think"><option value="low" selected>Low (fast, recommended)</option><option value="default">Default (slow, ektu beshi careful)</option></select>
-      <label for="speed">Speed</label>
-      <select id="speed">
-        <option value="balanced" selected>Balanced: convert e Pro, correction round e Flash (fast)</option>
-        <option value="fast">Fastest: sob Flash</option>
-        <option value="quality">Best quality: sob Pro (slow)</option>
-      </select>
-      <div class="hint">Protita image er time limit e pouchale ba improve hocche na dekhle (3 round porpor), ja best peyechi seta rekhe porer image e jay. Beshi accuracy chaile time ar round barao.</div>
-    </section>
-
-    <section class="card">
-      <h2>3 · Gemini API keys</h2>
-      <label for="keyIn">API key (ekta ba onek, ek line e ekta)</label>
-      <textarea id="keyIn" spellcheck="false" autocomplete="off" placeholder="AIza...&#10;AIza..." style="min-height:64px"></textarea>
-      <div class="row" style="margin-top:8px">
-        <button id="addKeys" class="grow">Add key(s)</button>
-        <button id="resetLimits" title="Limit / invalid status reset kore abar try korbe">Reset limits</button>
-      </div>
-      <div class="list" id="keyList" style="max-height:170px"></div>
-      <div class="hint">Ekta key er limit shesh hole (ba invalid hole) auto porer key te switch hobe. Key gulo shudhu tomar browser theke Google e jay.</div>
-      <label for="model">Model</label>
-      <div class="row">
-        <select id="model" class="grow"><option value="auto">Auto (available model gulo try korbe)</option></select>
-        <button id="loadModels" title="Key diye available model list anbe">Load</button>
-      </div>
-      <div class="hint" id="modelInfo">Key dile available model list auto load hobe.</div>
-      <div class="check"><input type="checkbox" id="remember" checked><label for="remember">Remember keys in this browser</label></div>
-    </section>
-
-    <section class="card">
-      <h2>3b · Backup providers (free)</h2>
-      <div class="hint" style="margin-top:0">Gemini er sob key/model limit e gele (ba kaj na korle) ei provider gulo auto use hobe. Shudhu <b>image dekhte pare (vision)</b> model dao.</div>
-      <label for="bkPreset">Provider</label>
-      <select id="bkPreset">
-        <option value="openrouter">OpenRouter (free vision model)</option>
-        <option value="groq">Groq (Qwen vision)</option>
-        <option value="custom">Custom (OpenAI-compatible)</option>
-      </select>
-      <label for="bkBase">Base URL</label>
-      <input type="text" id="bkBase" spellcheck="false">
-      <label for="bkKey">API key</label>
-      <input type="password" id="bkKey" autocomplete="off">
-      <label for="bkModels">Model (comma diye alada, age ta age try hobe)</label>
-      <textarea id="bkModels" spellcheck="false" style="min-height:56px"></textarea>
-      <div class="row" style="margin-top:8px"><button id="bkAdd" class="grow">Add backup</button></div>
-      <div class="list" id="bkList" style="max-height:170px"></div>
-      <div class="hint">Free vision model gulo Gemini Pro er cheye durbol, tai quality kom hote pare. Call browser theke jay, tai provider CORS allow na korle "unreachable" dekhabe.</div>
-    </section>
-
-    <section class="card">
-      <h2>4 · Style</h2>
-      <div class="row">
-        <div class="grow"><label>Stroke width (blank = AI value)</label><input type="number" id="sw" min="0.1" step="0.1" placeholder="auto"></div>
-        <div style="width:90px"><label>Color</label><input type="color" id="sc" value="#111111" style="width:100%;height:36px;padding:2px;background:var(--panel2);border:1px solid var(--line);border-radius:8px"></div>
-      </div>
-      <div class="check"><input type="checkbox" id="forceColor"><label for="forceColor">Override color</label></div>
-      <div class="check"><input type="checkbox" id="keepFills"><label for="keepFills">Keep fills (default: stroke-only)</label></div>
-      <div class="row" style="margin-top:12px">
-        <button id="applyStyle" class="grow">Apply to selected</button>
-        <button id="applyAll" class="grow">Apply to all</button>
-      </div>
-    </section>
-  </div>
-
-  <!-- RIGHT COLUMN -->
-  <div class="stack">
-    <section class="card">
-      <div class="row" style="justify-content:space-between">
-        <h2 style="margin:0" id="curName">Before / After</h2>
-        <div class="tabs" id="tabs">
-          <button data-m="slider" class="on">Slider</button>
-          <button data-m="side">Side by side</button>
-          <button data-m="overlay">Overlay</button>
-          <button data-m="diff" title="Red = target e ache kintu SVG te nai, Blue = SVG te beshi">Diff</button>
-        </div>
-      </div>
-      <div class="stagewrap" id="stagewrap"><div class="empty">Image upload koro, tarpor <b>Convert all</b> chapo.</div></div>
-      <div id="sliderCtl" class="hidden" style="margin-top:10px"><input type="range" id="slider" min="0" max="100" value="50"></div>
-      <div id="overlayCtl" class="hidden" style="margin-top:10px">
-        <label>SVG opacity</label><input type="range" id="ovOp" min="0" max="100" value="70">
-        <div class="check"><input type="checkbox" id="ovRed" checked><label for="ovRed">Show SVG lines in red (difference check)</label></div>
-      </div>
-      <div class="stats" id="stats"></div>
-    </section>
-
-    <section class="card">
-      <div class="row" style="justify-content:space-between;margin-bottom:10px">
-        <h2 style="margin:0">SVG code (editable — preview live update hoy)</h2>
-        <div class="row">
-          <button id="copy">Copy</button>
-          <button id="dlPng">PNG</button>
-          <button id="dl" class="primary">Download SVG</button>
-          <button id="dlAll" disabled>Download all (ZIP)</button>
-        </div>
-      </div>
-      <textarea id="code" spellcheck="false" placeholder="Generated SVG code ekhane ashbe..."></textarea>
-    </section>
-  </div>
+<aside>
+  <section>
+    <h2>1. Gemini API keys</h2>
+    <div id="keys"></div>
+    <div class="row"><button id="addKey">+ Key add</button><button id="loadModels" class="pri">Model load koro</button></div>
+    <label class="mute"><input type="checkbox" id="remember"> Ei browser-e key save rakho</label>
+    <p class="mute">Key shudhu Google-er API-te jay. Free key: aistudio.google.com/apikey</p>
+  </section>
+  <section>
+    <h2>2. Models</h2>
+    <div class="row"><button id="allM">Sob</button><button id="noneM">Kono-ta na</button></div>
+    <div class="models" id="models"><span class="mute">Age model load korun.</span></div>
+    <div class="row"><label>Mode <select id="mode">
+      <option value="best">Best: koyekta model compare</option>
+      <option value="all">Sob selected model try</option>
+      <option value="fast">Fast: prothom successful</option></select></label></div>
+    <div class="row"><label>Best mode-e koyta model <input type="number" id="nModels" value="3" min="1" max="20" style="width:70px"></label></div>
+    <div class="row"><label>Target match % <input type="number" id="target" value="96" min="50" max="100" style="width:70px"></label></div>
+    <div class="row"><label>Auto fix round <input type="number" id="rounds" value="2" min="0" max="5" style="width:70px"></label></div>
+    <label class="mute"><input type="checkbox" id="useLocal" checked> Local image trace-o compare koro (API lage na)</label>
+  </section>
+  <section><h2>Log</h2><div id="log"></div></section>
+</aside>
+<div style="min-width:0">
+  <section>
+    <h2>3. Icon images</h2>
+    <div id="drop" tabindex="0">Image drag kore chharun, click korun, ba paste (Ctrl+V) korun<br><span class="mute">Ek sathe onek image dewa jabe (PNG, JPG, WEBP, SVG)</span></div>
+    <input type="file" id="file" accept="image/*" multiple hidden>
+    <div class="queue" id="queue"></div>
+    <div class="row">
+      <button class="pri" id="runAll">Sob convert (Gemini)</button>
+      <button id="runOne">Selected convert</button>
+      <button id="traceAll">Shudhu local trace (key chhara)</button>
+      <button id="stop" disabled>Stop</button>
+    </div>
+  </section>
+  <section>
+    <h2>4. Preview: before / after <span id="score" class="mute"></span></h2>
+    <div class="row" id="views">
+      <button data-v="side" class="on">Pashapashi</button><button data-v="slider">Slider</button><button data-v="overlay">Overlay</button><button data-v="edit">Node edit</button>
+      <label class="mute"><input type="checkbox" id="darkBg"> Dark background</label>
+    </div>
+    <input type="range" id="range" min="0" max="100" value="50" style="width:100%;display:none">
+    <div id="stage" class="stage"><span class="mute">Image add korle ekhane dekha jabe.</span></div>
+    <div class="row chips" id="cands"></div>
+    <div class="row" id="editTools" style="display:none"><button id="delPath">Selected line delete</button><span class="mute">Line-e click korun, tarpor node/handle tanun.</span></div>
+    <div class="row"><button id="undo">Undo</button></div>
+  </section>
+  <section>
+    <h2>5. SVG code ar export</h2>
+    <div class="row">
+      <label>Stroke width <input type="number" id="sw" step="0.25" min="0.1" style="width:80px"></label>
+      <label>Color <input type="color" id="color" value="#000000"></label>
+      <label>Cap <select id="cap"><option>round</option><option>butt</option><option>square</option></select></label>
+      <label>Export size <select id="size"><option value="0">Original</option><option value="24">24</option><option value="48">48</option><option value="512">512</option></select></label>
+    </div>
+    <textarea id="code" rows="11" spellcheck="false" aria-label="SVG code"></textarea>
+    <div class="row">
+      <button id="apply">Code apply koro</button>
+      <button class="pri" id="copy">Copy SVG</button>
+      <button id="dl">Download .svg</button>
+      <button id="dlAll">Sob download (.zip)</button>
+    </div>
+    <span class="mute">Sob line fill="none" + stroke, tai Figma / Illustrator-e path edit kora jay.</span>
+  </section>
+</div>
 </main>
-
 <script>
-(() => {
-  const $ = id => document.getElementById(id);
-  const S = { items:[], cur:-1, mode:"slider", models:[], savedModel:"auto", running:false, stop:false, usedModel:"", uid:0,
-              keys:[], block:new Map(), ptr:0, dead:new Set() };
-  const SHAPES = "path,line,circle,ellipse,rect,polyline,polygon";
-  const cur = () => S.items[S.cur];
-  const sleep = ms => new Promise(r => setTimeout(r, ms));
-  const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-  const thr = () => { const t = +$("target").value || 100; return t >= 100 ? 0.995 : Math.max(0.3, t/100); };
-  // ---- time budget + live timer
-  const budgetMs = () => Math.max(0.2, +$("tlimit").value || 3) * 60000;
-  S.active = new Set(); S.live = new Map();
-  const overTime = it => !!it.deadline && Date.now() > it.deadline;
-  // parallel e kaj hole protita image er status alada line e dekhay
-  function live(label, text){
-    S.live.set(label.split(" — ")[0], text);
-    const s = $("status"); s.className = "status"; s.textContent = [...S.live.values()].join("\n\n");
-  }
-  const mmss = ms => { const s = Math.max(0, Math.round(ms/1000)); return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0"); };
-  const dur = s => s < 60 ? Math.round(s)+"s" : Math.floor(s/60)+"m "+String(Math.round(s%60)).padStart(2,"0")+"s";
-  let tmr = null;
-  function stopTimer(){ if (tmr){ clearInterval(tmr); tmr = null; } $("timer").classList.add("hidden"); }
-  function startTimer(){
-    stopTimer(); const el = $("timer"); el.classList.remove("hidden"); el.style.whiteSpace = "pre-line";
-    tmr = setInterval(() => {
-      const now = Date.now();
-      el.textContent = [...S.active].map(it => `⏱ ${it.name}  ${mmss(now-(it.t0||now))} / ${mmss(budgetMs())}`).join("\n") + (S.lastMs ? `\nlast API call ${Math.round(S.lastMs/1000)}s` : "");
-    }, 1000);
-  }
-  const needsWork = it => it.state !== "skipped" && !it.simplified && (!it.svg || it.state !== "done" || (it.score != null && it.score < thr()));
+const $=id=>document.getElementById(id);
+const API='https://generativelanguage.googleapis.com/v1beta';
+const items=[];let sel=null,view='side',selPath=-1,busy=false,abort=null,models=[];
+const cooling={},deadKeys=new Set(),noModel=new Set();let rr=0;
 
-  function status(msg, type=""){ const s=$("status"); s.textContent=msg; s.className="status "+type; }
+function log(m){const d=$('log');d.textContent+=new Date().toLocaleTimeString()+'  '+m+'\n';d.scrollTop=d.scrollHeight}
+const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
 
-  /* ---------- API keys ---------- */
-  const maskKey = k => k.length > 10 ? k.slice(0,4)+"…"+k.slice(-4) : "••••";
-  function addKey(k){ k = k.trim(); if (k.length < 20 || S.keys.some(x=>x.k===k)) return false; S.keys.push({ k, state:"ok", used:0 }); return true; }
-  const saveCfg = () => { try {
-      if ($("remember").checked) localStorage.setItem("gks", JSON.stringify(S.keys.map(x=>x.k))); else localStorage.removeItem("gks");
-      localStorage.removeItem("gk");
-      localStorage.setItem("gm2", $("model").value.trim());
-  } catch(e){}
-  saveBackups(); };
-  try {
-    (JSON.parse(localStorage.getItem("gks")||"[]")||[]).forEach(addKey);
-    const old = localStorage.getItem("gk"); if (old) addKey(old);
-    const m = localStorage.getItem("gm2"); if (m) S.savedModel = m;
-  } catch(e){}
+/* ---------- keys & models ---------- */
+function addKeyRow(v=''){
+  const r=document.createElement('div');r.className='keyrow';
+  r.innerHTML='<input type="password" placeholder="Gemini API key" aria-label="Gemini API key" autocomplete="off"><button title="Remove">×</button>';
+  r.firstChild.value=v;r.firstChild.oninput=saveKeys;
+  r.lastChild.onclick=()=>{r.remove();saveKeys();if(!$('keys').children.length)addKeyRow()};
+  $('keys').append(r);
+}
+const getKeys=()=>[...new Set([...$('keys').querySelectorAll('input')].map(i=>i.value.trim()).filter(Boolean))];
+function saveKeys(){$('remember').checked?store.set('gkeys',JSON.stringify(getKeys())):store.del('gkeys')}
+const keyName=k=>'key#'+(getKeys().indexOf(k)+1);
 
-  const blockedUntil = (ki, m) => S.block.get(S.keys[ki].k+"|"+m) || 0;
-  const keyUsable = (ki, m) => S.keys[ki].state !== "invalid" && blockedUntil(ki,m) <= Date.now();
-  const modelAlive = m => isBk(m)
-    ? (!S.dead.has(m) && !!bkOf(m) && bkOf(m).state === "ok")
-    : (!S.dead.has(m) && S.keys.some((k,ki) => k.state !== "invalid" && blockedUntil(ki,m) !== Infinity));
-
-  function renderKeys(){
-    $("keyList").innerHTML = S.keys.map((k,i) => {
-      let lim = 0; S.block.forEach((u,key) => { if (key.startsWith(k.k+"|") && u > Date.now()) lim++; });
-      const st = k.state==="invalid" ? ["error","invalid"] : lim ? ["running", lim+" model limit"] : ["done","ready"];
-      return `<div class="item k"><span class="nm">#${i+1} ${maskKey(k.k)}</span><span class="badge ${st[0]}" title="${esc(k.err||"")}">${st[1]} · ${k.used} call</span><button class="x" data-krm="${i}" title="Remove">✕</button></div>`;
-    }).join("");
-    updateButtons();
-  }
-  $("keyList").addEventListener("click", e => {
-    const b = e.target.closest("[data-krm]"); if (!b) return;
-    S.keys.splice(+b.dataset.krm, 1); saveCfg(); renderKeys();
-  });
-  $("addKeys").onclick = () => {
-    const toks = $("keyIn").value.split(/[\s,;]+/).filter(Boolean);
-    const bad = toks.filter(t => /[^A-Za-z0-9._~-]/.test(t));           // Google key te shudhu A-Z a-z 0-9 . _ - thake
-    const n = toks.filter(t => !/[^A-Za-z0-9._~-]/.test(t)).filter(addKey).length;
-    $("keyIn").value = ""; saveCfg(); renderKeys();
-    $("modelInfo").textContent = (n ? `${n} ta notun key add hoyeche (total ${S.keys.length}).` : "Notun valid key paoa jay nai (already ache ba chhoto).") +
-      (bad.length ? `\n⚠ ${bad.length} ta key add hoy nai: key te ashobhab character ache (jemon "|", "/" ba space). Copy abar kore dekho, shesh porjonto pura key ta nao.` : "");
-    if (n) loadModels();
-  };
-  $("resetLimits").onclick = () => { S.block.clear(); S.dead.clear(); S.bblock.clear(); S.keys.forEach(k=>k.state="ok"); S.backups.forEach(b=>b.state="ok"); renderKeys(); renderBackups(); status("Sob key/backup er limit/invalid status reset hoyeche.", "ok"); };
-
-  /* ---------- backup providers (OpenAI-compatible, vision) ---------- */
-  const BK_PRESETS = {
-    openrouter: { name:"OpenRouter", base:"https://openrouter.ai/api/v1", models:"nvidia/nemotron-3.5-super-vl:free, google/gemma-4-26b-a4b-it:free, inclusionai/ling-3.2-flash:free", ph:"sk-or-..." },
-    groq:       { name:"Groq", base:"https://api.groq.com/openai/v1", models:"qwen/qwen3.8-27b", ph:"gsk_..." },
-    custom:     { name:"Custom", base:"", models:"", ph:"API key" }
-  };
-  S.backups = []; S.bblock = new Map(); let bkUid = 0;
-  const isBk = m => typeof m === "string" && m.startsWith("bk:");
-  const bkOf = m => { const id = +m.split(":")[1]; return S.backups.find(b => b.id === id); };
-  const bkModelName = m => m.split(":").slice(2).join(":");
-  const showModel = m => isBk(m) ? "↪ " + ((bkOf(m) && bkOf(m).name) || "backup") + " / " + bkModelName(m) : m;
-  const backupIds = () => S.backups.filter(b => b.state === "ok").flatMap(b => b.models.map(x => `bk:${b.id}:${x}`));
-  const hasBackup = () => backupIds().some(m => !S.dead.has(m));
-  function addBackup(name, base, key, models){
-    base = String(base||"").trim().replace(/\/+$/,""); key = String(key||"").trim(); models = (models||[]).map(x=>String(x).trim()).filter(Boolean);
-    if (!/^https?:\/\//.test(base) || key.length < 8 || !models.length) return false;
-    if (S.backups.some(b => b.base === base && b.key === key)) return false;
-    S.backups.push({ id:++bkUid, name, base, key, models, state:"ok", used:0 }); return true;
-  }
-  function saveBackups(){ try {
-    if ($("remember").checked) localStorage.setItem("bks", JSON.stringify(S.backups.map(b => ({ name:b.name, base:b.base, key:b.key, models:b.models }))));
-    else localStorage.removeItem("bks");
-  } catch(e){} }
-  function renderBackups(){
-    $("bkList").innerHTML = S.backups.map((b,i) => {
-      const st = b.state==="invalid" ? ["error","invalid key"] : b.state==="unreachable" ? ["error","unreachable (CORS/network)"] : ["done","ready"];
-      return `<div class="item k"><span class="nm" title="${esc(b.models.join(", "))}">${esc(b.name)} · ${b.models.length} model</span><span class="badge ${st[0]}">${st[1]} · ${b.used} call</span><button class="x" data-bkrm="${i}" title="Remove">✕</button></div>`;
-    }).join("");
-    updateButtons();
-  }
-  function applyPreset(){ const p = BK_PRESETS[$("bkPreset").value]; $("bkBase").value = p.base; $("bkModels").value = p.models; $("bkKey").placeholder = p.ph; }
-  $("bkPreset").onchange = applyPreset; applyPreset();
-  $("bkAdd").onclick = () => {
-    const kind = $("bkPreset").value, base = $("bkBase").value;
-    let name = BK_PRESETS[kind].name;
-    if (kind === "custom"){ try { name = new URL(base).hostname.replace(/^api\./,""); } catch(e){ name = "Custom"; } }
-    if (addBackup(name, base, $("bkKey").value, $("bkModels").value.split(/[,\n]+/))){
-      $("bkKey").value = ""; saveBackups(); renderBackups(); status(`Backup add hoyeche: ${name}. Gemini limit e gele eta use hobe.`, "ok");
-    } else status("Backup add hoy nai. Base URL (https://...), API key ar kompokkhe ekta model dao (ba eta already ache).", "err");
-  };
-  $("bkList").addEventListener("click", e => { const x = e.target.closest("[data-bkrm]"); if (!x) return; S.backups.splice(+x.dataset.bkrm, 1); saveBackups(); renderBackups(); });
-  try { (JSON.parse(localStorage.getItem("bks")||"[]")||[]).forEach(b => addBackup(b.name, b.base, b.key, b.models)); } catch(e){}
-
-  /* ---------- image loading (multiple) ---------- */
-  const drop = $("drop");
-  drop.onclick = () => $("file").click();
-  $("file").onchange = e => { loadFiles([...e.target.files]); e.target.value=""; };
-  ["dragenter","dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
-  ["dragleave","drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
-  drop.addEventListener("drop", e => loadFiles([...e.dataTransfer.files]));
-  window.addEventListener("paste", e => {
-    if (document.activeElement === $("keyIn")) return;
-    const fs=[...(e.clipboardData?.items||[])].filter(i=>i.type.startsWith("image/")).map(i=>i.getAsFile()).filter(Boolean);
-    if (fs.length) loadFiles(fs);
-  });
-
-  function fileToItem(file){
-    return new Promise(resolve => {
-      const r = new FileReader();
-      r.onload = () => {
-        const img = new Image();
-        img.onload = () => {
-          const MAX = 1400, sc = Math.min(1, MAX/Math.max(img.width,img.height));
-          const w = Math.round(img.width*sc), h = Math.round(img.height*sc);
-          const c = document.createElement("canvas"); c.width=w; c.height=h;
-          const x = c.getContext("2d"); x.fillStyle="#fff"; x.fillRect(0,0,w,h); x.drawImage(img,0,0,w,h);
-          resolve({ id:++S.uid, name:(file.name||"icon").replace(/\.[^.]+$/,"")||"icon", dataUrl:c.toDataURL("image/png"), w, h, svg:"", state:"pending", error:"" });
-        };
-        img.onerror = () => resolve(null);
-        img.src = r.result;
-      };
-      r.onerror = () => resolve(null);
-      r.readAsDataURL(file);
-    });
-  }
-
-  async function loadFiles(files){
-    files = files.filter(f => f.type.startsWith("image/"));
-    if (!files.length) return status("Image file dao.", "err");
-    const items = (await Promise.all(files.map(fileToItem))).filter(Boolean);
-    if (!items.length) return status("Image load hoy nai.", "err");
-    const first = S.items.length;
-    S.items.push(...items);
-    if (S.cur < 0) select(first); else { renderList(); updateButtons(); }
-    status(`${items.length} ta image add hoyeche (total ${S.items.length}). Convert all chapo.`, "ok");
-  }
-
-  /* ---------- list ---------- */
-  const BADGE = { pending:"pending", running:"running…", done:"done", error:"error", skipped:"skipped" };
-  function renderList(){
-    $("list").innerHTML = S.items.map((it,i) => `
-      <div class="item ${i===S.cur?"sel":""}" data-i="${i}">
-        <img src="${it.dataUrl}" alt="">
-        <span class="nm" title="${esc(it.name)}">${esc(it.name)}</span>
-        <span class="badge ${it.state}" title="${esc(showModel(it.model||""))}">${BADGE[it.state]}${(it.state==="done"||it.state==="running"||it.state==="skipped") && it.score!=null ? " · "+Math.round(it.score*100)+"%" : ""}${it.simplified ? " · simple" : ""}${it.secs != null && it.state !== "running" ? " · "+dur(it.secs) : ""}</span>
-        <button class="x" data-rm="${i}" title="Remove">✕</button>
-      </div>`).join("");
-  }
-  $("list").addEventListener("click", e => {
-    const rm = e.target.closest("[data-rm]");
-    if (rm) { e.stopPropagation(); return removeItem(+rm.dataset.rm); }
-    const it = e.target.closest(".item"); if (it) select(+it.dataset.i);
-  });
-  function removeItem(i){
-    if (S.running) return status("Convert cholche, age Stop chapo.", "err");
-    S.items.splice(i,1);
-    if (!S.items.length) S.cur=-1; else S.cur=Math.min(S.cur>i?S.cur-1:S.cur, S.items.length-1);
-    select(S.cur);
-  }
-  $("clear").onclick = () => { if (S.running) return; S.items=[]; S.cur=-1; select(-1); status("",""); };
-
-  function select(i){
-    S.cur = i;
-    const it = cur();
-    $("code").value = it && it.svg ? pretty(it.svg) : "";
-    $("curName").textContent = it ? `Before / After — ${it.name}` : "Before / After";
-    if (it && (it.state==="error" || it.state==="skipped") && it.error) status(it.error, "err");
-    renderList(); render(); updateButtons();
-  }
-
-  function updateButtons(){
-    const n = S.items.length, it = cur();
-    const todo = S.items.filter(needsWork).length;
-    $("go").disabled = S.running || !todo;
-    $("go").textContent = todo && todo!==n ? `Convert / improve remaining (${todo})` : `Convert all${n?` (${n})`:""}`;
-    $("goOne").disabled = S.running || !it;
-    $("refine").disabled = S.running || !(it && it.svg);
-    $("clear").disabled = S.running || !n;
-    $("dlAll").disabled = !S.items.some(x=>x.svg && x.state!=="skipped");
-    $("stop").classList.toggle("hidden", !S.running);
-    $("needKey").classList.toggle("hidden", S.keys.length > 0 || (S.backups||[]).length > 0);
-  }
-
-  /* ---------- Gemini ---------- */
-  const FALLBACK_MODELS = ["gemini-3.1-pro-preview","gemini-3-pro-preview","gemini-3-flash-preview","gemini-2.5-flash","gemini-2.5-flash-lite"];
-  const SKIP = /embed|tts|imagen|veo|aqa|native-audio|live|robotics|computer-use|gemma|image|learnlm|audio/i;
-
-  function modelScore(n){
-    const v = parseFloat((n.match(/gemini-(\d+(?:\.\d+)?)/)||[])[1]||0);
-    const tier = /pro/.test(n) ? 3 : /lite/.test(n) ? 1 : /flash/.test(n) ? 2 : 0;
-    return v*10 + tier;
-  }
-
-  async function loadModels(){
-    const kk = S.keys.find(x => x.state !== "invalid");
-    if (!kk) return $("modelInfo").textContent = "Age API key dao.";
-    $("modelInfo").textContent = "Model list load hocche...";
-    try {
-      const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000", { headers:{ "x-goog-api-key": kk.k } });
-      const j = await res.json().catch(()=>({}));
-      if (!res.ok){
-        if (res.status === 401 || /api key not valid|API_KEY_INVALID/i.test(j.error?.message||"")){ kk.state = "invalid"; kk.err = (j.error?.message||"").slice(0,200); renderKeys(); }
-        throw new Error((j.error?.message || ("HTTP "+res.status)) + (res.status===401 ? " (401: key accept hocche na)" : ""));
-      }
-      const list = (j.models||[])
-        .filter(m => (m.supportedGenerationMethods||[]).includes("generateContent"))
-        .map(m => ({ id: m.name.replace(/^models\//,"") }))
-        .filter(m => /^gemini/i.test(m.id) && !SKIP.test(m.id))
-        .sort((a,b) => modelScore(b.id) - modelScore(a.id) || a.id.localeCompare(b.id));
-      if (!list.length) throw new Error("Kono usable model paoa jay nai.");
-      S.models = list.map(m=>m.id);
-      const sel = $("model"); const curV = sel.value && sel.value!=="auto" ? sel.value : S.savedModel;
-      sel.innerHTML = '<option value="auto">Auto (available model gulo try korbe)</option>' +
-        list.map(m=>`<option value="${m.id}">${m.id}</option>`).join("");
-      sel.value = [...sel.options].some(o=>o.value===curV) ? curV : "auto";
-      $("modelInfo").textContent = `${list.length} ta available model paoa gese. Auto mode e best model prothome try hoy.`;
-      saveCfg();
-    } catch(e){ $("modelInfo").textContent = "Model list ante parini: " + e.message; }
-  }
-  $("loadModels").onclick = loadModels;
-  $("model").addEventListener("change", saveCfg);
-
-  // Kom thinking config (correction round e). Model support na korle 400 ashe, tokhon bad diye abar try hoy.
-  S.noThink = new Set();
-  function thinkCfg(m){
-    if (S.noThink.has(m) || /lite/i.test(m)) return null;
-    if (/gemini-3/i.test(m)) return { thinkingConfig: { thinkingLevel: "low" } };
-    if (/gemini-2\.5-(flash|pro)/i.test(m)) return { thinkingConfig: { thinkingBudget: 1024 } };
-    return null;
-  }
-
-  async function callModel(model, key, parts, gen){
-    const ac = new AbortController(), secs = Math.max(5, +$("reqTimeout").value || 90), t0 = Date.now();
-    const tm = setTimeout(() => ac.abort(), secs*1000);
-    try {
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
-        method:"POST", signal: ac.signal,
-        headers:{ "Content-Type":"application/json", "x-goog-api-key": key },
-        body: JSON.stringify(gen ? { contents:[{ role:"user", parts }], generationConfig: gen } : { contents:[{ role:"user", parts }] })
-      });
-      const j = await res.json().catch(()=>({}));
-      if (!res.ok) { const e = new Error(j.error?.message || ("HTTP "+res.status)); e.code = res.status; throw e; }
-      const txt = (j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||"").join("");
-      if (!txt) throw new Error("Empty/blocked output.");
-      S.lastMs = Date.now() - t0;
-      return txt;
-    } catch(err){
-      if (err.name === "AbortError"){ const e = new Error(`Timeout: ${model} ${secs}s er moddhe uttor dey nai`); e.timeout = true; throw e; }
-      throw err;
-    } finally { clearTimeout(tm); }
-  }
-
-  async function waitSec(sec, label, what){
-    for (let s=Math.ceil(sec); s>0; s--){ if (S.stop) throw new Error("Stopped."); live(label, `${label}\n${what}: sob key limit e, ${s}s wait kore abar try korbo...`); await sleep(1000); }
-  }
-
-  // Ekta model, sob key rotate kore. Return: text, ba null (model kaj korlo na)
-  async function callWithKeys(m, parts, label, fails, opts){
-    let net = 0;
-    for (let guard=0; guard<80; guard++){
-      if (S.stop) throw new Error("Stopped.");
-      const n = S.keys.length; let ki = -1;
-      for (let t=0;t<n;t++){ const c=(S.ptr+t)%n; if (keyUsable(c,m)){ ki=c; break; } }
-      if (ki < 0){
-        const waits = S.keys.map((k,i)=>k.state==="invalid" ? Infinity : blockedUntil(i,m)).filter(u => u!==Infinity && u>Date.now());
-        if (!waits.length){ fails.push(`✗ ${m}: sob key er limit shesh / unavailable`); return null; }
-        const wMs = Math.min(...waits) - Date.now();
-        if (wMs > 15000 && hasBackup()){ fails.push(`✗ ${m}: sob key limit e (${Math.round(wMs/1000)}s), backup e jachhi`); return null; }   // onek wait, backup e jai
-        await waitSec(Math.min(75, wMs/1000 + 1), label, m);
-        continue;
-      }
-      S.ptr = (ki+1) % n;
-      const K = S.keys[ki];
-      const gen = opts && opts.fast ? thinkCfg(m) : null;
-      try {
-        live(label, `${label}\nModel: ${m} · key #${ki+1}/${n}` + (fails.length? "\n"+fails.slice(-2).join("\n"):""));
-        const txt = await callModel(m, K.k, parts, gen);
-        K.used++; S.usedModel = m; if (opts && opts.meta) opts.meta.model = m; renderKeys();
-        return txt;
-      } catch(e){
-        if (e.message === "Stopped.") throw e;
-        const msg = e.message.replace(/\s+/g," ");
-        const bk = K.k+"|"+m;
-        if (gen && e.code === 400 && /think/i.test(msg)){ S.noThink.add(m); continue; }     // ei model e thinking config cholbe na, bad diye abar try
-        if (/api key not valid|API_KEY_INVALID|API key expired|reported as leaked|key.{0,30}suspended/i.test(msg)){
-          K.state = "invalid"; K.err = msg.slice(0,200); renderKeys();
-          if (!S.keys.some(x=>x.state!=="invalid")){ const fe = new Error("Sob API key invalid/expired. Notun key add koro."); fe.fatal = true; throw fe; }
-          continue;
-        }
-        if (e.code === 401 || /UNAUTHENTICATED|ACCESS_TOKEN_TYPE_UNSUPPORTED|API keys are not supported/i.test(msg)){
-          K.state = "invalid"; K.err = msg.slice(0,200); renderKeys();                       // 401: ei key Gemini API te accept hocche na (AQ. key te kokhono hoy)
-          if (!S.keys.some(x=>x.state!=="invalid")){ const fe = new Error("Key accept hocche na (401): " + msg.slice(0,160) + "\nAI Studio theke notun key banao (Create API key), ba onno Google account/project er key try koro."); fe.fatal = true; throw fe; }
-          continue;
-        }
-        if (e.code === 429){
-          if (/PerDay|per day|limit: ?0/i.test(msg)) S.block.set(bk, Infinity);
-          else { const d = (msg.match(/retry in ([\d.]+)\s*s/i)||msg.match(/retryDelay"?:\s*"?(\d+)s/i)||[])[1];
-                 S.block.set(bk, Date.now() + Math.min(75, d ? +d+1 : 20)*1000); }
-          renderKeys(); continue;                                  // porer key te switch
-        }
-        if (e.code === 403){
-          if (/api key|API_KEY|suspended|SERVICE_DISABLED|has not been used|consumer|billing/i.test(msg)){
-            K.state = "invalid"; K.err = msg.slice(0,200); renderKeys();
-            if (!S.keys.some(x=>x.state!=="invalid")){ const fe = new Error("Sob API key kaj korche na (403: " + msg.slice(0,120) + ")"); fe.fatal = true; throw fe; }
-          } else { S.block.set(bk, Infinity); renderKeys(); }      // ei key te ei model er permission nai, onno key / model e jabo
-          continue;
-        }
-        if (e.timeout){ fails.push(`✗ ${m}: timeout (slow), porer model try korchi`); return null; }   // ei model ekhon slow, porer (faster) model e jabo
-        if (!e.code && /failed to fetch|networkerror|load failed|network request failed/i.test(msg)){
-          if (++net >= 3){ const fe = new Error("Network error: Google API te pouchano jachhe na (internet / VPN / ad-blocker check koro)."); fe.fatal = true; throw fe; }
-          await sleep(2000); continue;
-        }
-        if (e.code === 503 || e.code === 500 || /overloaded|UNAVAILABLE/i.test(msg)){ S.block.set(bk, Date.now()+8000); renderKeys(); continue; }
-        if (/no longer available/i.test(msg)){ S.block.set(bk, Infinity); renderKeys(); continue; }   // ei key/project e model nai, onno key te thakte pare
-        if (e.code === 404 || /not found|not supported/i.test(msg)){ S.dead.add(m); fails.push(`✗ ${m}: ${msg.slice(0,100)}`); return null; }
-        fails.push(`✗ ${m}: ${msg.slice(0,100)}`);
-        return null;
-      }
-    }
-    fails.push(`✗ ${m}: onek bar try korlam, hoy nai`);
-    return null;
-  }
-
-  // Backup provider (OpenAI-compatible /chat/completions) er call. null = ei model kaj korlo na, porerta try hobe.
-  async function callBackup(m, parts, label, fails, opts){
-    const b = bkOf(m), model = bkModelName(m);
-    if (!b || b.state !== "ok") return null;
-    const bk = "bk|" + m, until = S.bblock.get(bk) || 0;
-    if (until > Date.now()) await waitSec(Math.min(45, (until-Date.now())/1000 + 1), label, showModel(m));
-    const content = parts.map(p => p.text != null ? { type:"text", text:p.text } : { type:"image_url", image_url:{ url:`data:${p.inline_data.mime_type};base64,${p.inline_data.data}` } });
-    const secs = Math.max(5, +$("reqTimeout").value || 90);
-    for (let attempt=0; attempt<2; attempt++){
-      if (S.stop) throw new Error("Stopped.");
-      const ac = new AbortController(), t0 = Date.now(), tm = setTimeout(() => ac.abort(), secs*1000);
-      const body = { model, messages:[{ role:"user", content }] };
-      if (attempt === 0 && /openrouter/i.test(b.base)) body.reasoning = { effort:"low" };     // free reasoning model gulo fast korte
-      try {
-        live(label, `${label}\nBackup: ${showModel(m)}` + (fails.length ? "\n"+fails.slice(-2).join("\n") : ""));
-        const res = await fetch(b.base + "/chat/completions", { method:"POST", signal:ac.signal,
-          headers:{ "Content-Type":"application/json", "Authorization":"Bearer "+b.key }, body: JSON.stringify(body) });
-        const j = await res.json().catch(()=>({}));
-        if (!res.ok){ const e = new Error((j.error && (j.error.message || JSON.stringify(j.error))) || j.message || ("HTTP "+res.status)); e.code = res.status; throw e; }
-        const mc = j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
-        const txt = typeof mc === "string" ? mc : Array.isArray(mc) ? mc.map(c => c.text || "").join("") : "";
-        if (!txt) throw new Error("Empty/blocked output.");
-        b.used++; S.usedModel = m; S.lastMs = Date.now() - t0; if (opts && opts.meta) opts.meta.model = m; renderBackups();
-        return txt;
-      } catch(err){
-        if (err.name === "AbortError"){ fails.push(`✗ ${showModel(m)}: timeout`); return null; }
-        const msg = String(err.message || "").replace(/\s+/g," ");
-        if (err.code === 400 && body.reasoning && /reason/i.test(msg)) continue;            // reasoning param cholbe na, bad diye abar
-        if (!err.code && /failed to fetch|networkerror|load failed|network request failed/i.test(msg)){
-          b.state = "unreachable"; renderBackups(); fails.push(`✗ ${b.name}: browser theke pouchano jachhe na (CORS / network)`); return null;
-        }
-        if (err.code === 401 || (err.code === 403 && /key|auth|permission/i.test(msg))){ b.state = "invalid"; renderBackups(); fails.push(`✗ ${b.name}: API key kaj korche na (${err.code})`); return null; }
-        if (err.code === 402){ S.dead.add(m); fails.push(`✗ ${showModel(m)}: credit nai (402)`); return null; }
-        if (err.code === 429){
-          if (/per.?day|daily/i.test(msg)) S.dead.add(m); else S.bblock.set(bk, Date.now() + 30000);
-          fails.push(`✗ ${showModel(m)}: rate limit (429)`); return null;
-        }
-        if (err.code === 404 || /no endpoints|not found|does not exist|not a valid model|no longer/i.test(msg)){ S.dead.add(m); fails.push(`✗ ${showModel(m)}: ${msg.slice(0,80)}`); return null; }
-        fails.push(`✗ ${showModel(m)}: ${msg.slice(0,100)}`); return null;
-      } finally { clearTimeout(tm); }
-    }
-    return null;
-  }
-
-  // kind = "improve" hole (balanced mode e) Flash model age: Pro model onek slow
-  const modelPool = (kind) => {
-    const chosen = $("model").value, sp = $("speed").value;
-    let list = [...new Set([...(S.models||[]), ...FALLBACK_MODELS])];
-    const flash = list.filter(m => /flash/i.test(m) && !/lite/i.test(m)), lite = list.filter(m => /lite/i.test(m));
-    const rest = list.filter(m => !flash.includes(m) && !lite.includes(m));
-    if (sp === "fast" || (sp === "balanced" && kind === "improve")) list = [...flash, ...rest, ...lite];
-    return [...new Set([...(chosen==="auto"?[]:[chosen]), ...list, ...backupIds()])];   // backup sob shesh e
-  };
-
-  // opts.model dile shudhu oi model (fallback nai); noile best model theke shuru kore sob try
-  async function gemini(parts, label="", opts={}){
-    if (!S.keys.length && !S.backups.length) throw new Error("Kono API key nai. Key add koro.");
-    saveCfg();
-    const pool = opts.model ? [opts.model] : modelPool(opts.kind);
-    const fails = [];
-    for (const m of pool){
-      if (!modelAlive(m)) continue;
-      let r;
-      try { r = isBk(m) ? await callBackup(m, parts, label, fails, opts) : await callWithKeys(m, parts, label, fails, opts); }
-      catch(e){ if (e.fatal && hasBackup()){ fails.push(`✗ ${m}: ${e.message}`); continue; } throw e; }   // Gemini sob down, backup e jai
-      if (r !== null) return r;
-    }
-    throw new Error(`Kono model kaj kore nai:\n` + (fails.join("\n") || "(sob model/key limit e)"));
-  }
-
-  const imgPart = d => ({ inline_data:{ mime_type:"image/png", data:d.split(",")[1] } });
-  function extractSvg(t){
-    const m = t.match(/<svg[\s\S]*<\/svg>/i);
-    if (!m) throw new Error("Response e SVG paoa jay nai.");
-    return m[0];
-  }
-
-  const rules = (w,h,sw,simple) => `Rules:
-- Output ONE complete SVG only, no explanation, no markdown.
-- Use width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" so coordinates are exactly the pixel coordinates of the image.
-- This is a LINE ICON. Rebuild it as STROKE-ONLY vector geometry: every element has fill="none", stroke="#111", stroke-linecap="round", stroke-linejoin="round" and a stroke-width of ${sw ? sw : "the stroke thickness you measure in the image"}${sw ? " (measured from the image; use this value for every element)" : ""}.
-- Draw the CENTERLINE of each stroke as an editable <path> (use M L C Q A Z with clean bezier curves), or <line>/<circle>/<ellipse>/<rect>/<polyline> where those are exact. Do NOT outline/trace the stroke edges, do NOT output filled blobs, do NOT use <image>, base64, filters or masks.
-- Use as few nodes as possible. Keep straight segments straight, arcs smooth, symmetry exact.
-- Match positions, proportions, curvature, corner radii, gaps between segments and line ends exactly as in the image.
-- Closed shapes must be closed (Z). Where one shape passes behind/in front of another and the line stops with a gap in the image, reproduce that gap (split the path) instead of drawing through it.
-${simple ? "- Omit tiny details exactly as instructed, but keep the exact position and scale of everything you keep. Do not invent anything that is not there, do not center or resize the artwork." : "- Include EVERY stroke in the image (small details, inner lines, dots, text-like bars). Do not simplify, do not invent anything that is not there, do not center or resize the artwork: keep the exact position and scale."}
-- Output COMPACT SVG: no comments, no <title>/<desc>/<metadata>, no indentation or blank lines, no id attributes, no unnecessary <g> wrappers, and round every coordinate to at most 1 decimal place.`;
-
-  /* ---------- accuracy helpers: measure, grid, diff-map, score ---------- */
-  const WORK = 512;
-  const loadImg = src => new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=()=>rej(new Error("Image load hoy nai.")); i.src=src; });
-  async function toMask(src, sw, sh, adaptive){
-    const im = await loadImg(src);
-    const c = document.createElement("canvas"); c.width=sw; c.height=sh;
-    const x = c.getContext("2d",{willReadFrequently:true}); x.fillStyle="#fff"; x.fillRect(0,0,sw,sh); x.drawImage(im,0,0,sw,sh);
-    const d = x.getImageData(0,0,sw,sh).data, m = new Uint8Array(sw*sh);
-    const lum = new Uint8Array(m.length); for (let i=0;i<m.length;i++){ const o=i*4; lum[i] = 0.299*d[o]+0.587*d[o+1]+0.114*d[o+2]; }
-    let th = 140;
-    if (adaptive){                       // background/line shade onujayi threshold (Otsu): halka grey/beige background e thin line miss hoy na
-      const h = new Float64Array(256); for (let i=0;i<lum.length;i++) h[lum[i]]++;
-      let tot = lum.length, sum = 0; for (let t=0;t<256;t++) sum += t*h[t];
-      let wB=0, sB=0, best=-1; th = 128;
-      for (let t=0;t<256;t++){ wB += h[t]; if (!wB) continue; const wF = tot-wB; if (!wF) break; sB += t*h[t]; const mB=sB/wB, mF=(sum-sB)/wF, v=wB*wF*(mB-mF)*(mB-mF); if (v>best){best=v; th=t;} }
-      th = Math.min(200, Math.max(110, th + 1));
-    }
-    for (let i=0;i<m.length;i++) m[i] = lum[i] < th ? 1 : 0;
-    return m;
-  }
-  function dilate(m,w,h,r){
-    const a=new Uint8Array(m.length), b=new Uint8Array(m.length);
-    for (let y=0;y<h;y++) for (let x=0;x<w;x++){ let v=0; const x1=Math.min(w-1,x+r); for (let k=Math.max(0,x-r);k<=x1;k++) if (m[y*w+k]){v=1;break;} a[y*w+x]=v; }
-    for (let x=0;x<w;x++) for (let y=0;y<h;y++){ let v=0; const y1=Math.min(h-1,y+r); for (let k=Math.max(0,y-r);k<=y1;k++) if (a[k*w+x]){v=1;break;} b[y*w+x]=v; }
-    return b;
-  }
-  const workSize = it => { const sc=Math.min(1,WORK/Math.max(it.w,it.h)); return { sc, sw:Math.max(1,Math.round(it.w*sc)), sh:Math.max(1,Math.round(it.h*sc)) }; };
-
-  async function analyze(it, svgText){
-    const { sw, sh } = workSize(it);
-    const tgt = await toMask(it.dataUrl, sw, sh, true);
-    const svg = await toMask(await rasterize(svgText, it.w, it.h), sw, sh);
-    const r = Math.max(2, Math.round(sw/200));
-    const dT = dilate(tgt,sw,sh,r), dS = dilate(svg,sw,sh,r);
-    let pS=0,pOk=0,tT=0,tOk=0;
-    for (let i=0;i<tgt.length;i++){ if (svg[i]){pS++; if (dT[i]) pOk++;} if (tgt[i]){tT++; if (dS[i]) tOk++;} }
-    const prec = pS? pOk/pS : 0, rec = tT? tOk/tT : 0;
-    return { f1:(prec+rec)? 2*prec*rec/(prec+rec) : 0, tgt, svg, dT, dS, sw, sh };
-  }
-
-  // red = target e ache kintu SVG te nai, blue = SVG te beshi, gray = match
-  function diffImage(a, it){
-    const c = document.createElement("canvas"); c.width=a.sw; c.height=a.sh;
-    const x = c.getContext("2d"), id = x.createImageData(a.sw,a.sh), d = id.data;
-    for (let i=0;i<a.tgt.length;i++){
-      let r=255,g=255,b=255;
-      if (a.tgt[i] && !a.dS[i]) { r=230; g=30; b=30; }
-      else if (a.svg[i] && !a.dT[i]) { r=30; g=90; b=240; }
-      else if (a.tgt[i] || a.svg[i]) { r=150; g=150; b=150; }
-      d[i*4]=r; d[i*4+1]=g; d[i*4+2]=b; d[i*4+3]=255;
-    }
-    x.putImageData(id,0,0);
-    const o = document.createElement("canvas"); o.width=it.w; o.height=it.h;
-    const ox = o.getContext("2d"); ox.imageSmoothingEnabled=false; ox.drawImage(c,0,0,it.w,it.h);
-    return o.toDataURL("image/png");
-  }
-
-  // mismatch cluster gulor bounding box (full-image pixel coordinates) — AI ke exact jaygay point korar jonno
-  function regions(a, it, kind){
-    const { sw, sh } = a, m = new Uint8Array(sw*sh);
-    for (let i=0;i<m.length;i++) m[i] = kind==="miss" ? (a.tgt[i] && !a.dS[i] ? 1 : 0) : (a.svg[i] && !a.dT[i] ? 1 : 0);
-    const d = dilate(m,sw,sh,3), seen = new Uint8Array(sw*sh), out = [], sx = it.w/sw, sy = it.h/sh;
-    for (let s=0;s<d.length;s++){
-      if (!d[s] || seen[s]) continue;
-      const st=[s]; seen[s]=1; let x0=sw,y0=sh,x1=0,y1=0,cnt=0;
-      while (st.length){
-        const p=st.pop(), x=p%sw, y=(p-x)/sw;
-        if (m[p]) cnt++;
-        if (x<x0)x0=x; if (x>x1)x1=x; if (y<y0)y0=y; if (y>y1)y1=y;
-        if (x>0 && d[p-1] && !seen[p-1]){seen[p-1]=1;st.push(p-1);}
-        if (x<sw-1 && d[p+1] && !seen[p+1]){seen[p+1]=1;st.push(p+1);}
-        if (y>0 && d[p-sw] && !seen[p-sw]){seen[p-sw]=1;st.push(p-sw);}
-        if (y<sh-1 && d[p+sw] && !seen[p+sw]){seen[p+sw]=1;st.push(p+sw);}
-      }
-      if (cnt >= 6) out.push({ cnt, x0:Math.round(x0*sx), x1:Math.round(x1*sx), y0:Math.round(y0*sy), y1:Math.round(y1*sy) });
-    }
-    return out.sort((p,q)=>q.cnt-p.cnt).slice(0,12);
-  }
-
-  async function estimateStroke(it){
-    const { sc, sw, sh } = workSize(it), m = await toMask(it.dataUrl, sw, sh, true), hist = {};
-    const add = n => { if (n>=2) hist[n]=(hist[n]||0)+1; };
-    for (let y=0;y<sh;y++){ let n=0; for (let x=0;x<=sw;x++){ if (x<sw && m[y*sw+x]) n++; else { add(n); n=0; } } }
-    for (let x=0;x<sw;x++){ let n=0; for (let y=0;y<=sh;y++){ if (y<sh && m[y*sw+x]) n++; else { add(n); n=0; } } }
-    let best=0, bc=0;
-    for (const k in hist){ const kk=+k, s=(hist[kk-1]||0)+hist[kk]+(hist[kk+1]||0); if (s>bc){bc=s;best=kk;} }
-    return best ? Math.round(best/sc*10)/10 : null;
-  }
-
-  const gridStep = it => (it.w>=800 || it.h>=800) ? 100 : 50;
-  async function gridImage(it){
-    const im = await loadImg(it.dataUrl), c = document.createElement("canvas"); c.width=it.w; c.height=it.h;
-    const x = c.getContext("2d"); x.drawImage(im,0,0);
-    const step = gridStep(it); x.lineWidth=1; x.font="12px sans-serif";
-    for (let g=step; g<it.w; g+=step){ x.strokeStyle="rgba(0,140,255,.5)"; x.beginPath(); x.moveTo(g+.5,0); x.lineTo(g+.5,it.h); x.stroke(); x.fillStyle="rgba(0,80,200,.95)"; x.fillText(g,g+2,12); }
-    for (let g=step; g<it.h; g+=step){ x.strokeStyle="rgba(0,140,255,.5)"; x.beginPath(); x.moveTo(0,g+.5); x.lineTo(it.w,g+.5); x.stroke(); x.fillStyle="rgba(0,80,200,.95)"; x.fillText(g,2,g-2); }
-    return c.toDataURL("image/png");
-  }
-
-
-  /* ---------- Bezier curve fitting (Schneider) + straight-line / ellipse detection: kom anchor, clean line ---------- */
-  const VV = { sub:(a,b)=>[a[0]-b[0],a[1]-b[1]], add:(a,b)=>[a[0]+b[0],a[1]+b[1]], mul:(a,k)=>[a[0]*k,a[1]*k], dot:(a,b)=>a[0]*b[0]+a[1]*b[1],
-    len:a=>Math.hypot(a[0],a[1]), norm:a=>{ const l=Math.hypot(a[0],a[1])||1; return [a[0]/l,a[1]/l]; }, dist:(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]) };
-  const bezAt = (b,t) => { const m=1-t, c0=m*m*m, c1=3*m*m*t, c2=3*m*t*t, c3=t*t*t; return [c0*b[0][0]+c1*b[1][0]+c2*b[2][0]+c3*b[3][0], c0*b[0][1]+c1*b[1][1]+c2*b[2][1]+c3*b[3][1]]; };
-  const bezD1 = (b,t) => { const m=1-t; return [3*m*m*(b[1][0]-b[0][0])+6*m*t*(b[2][0]-b[1][0])+3*t*t*(b[3][0]-b[2][0]), 3*m*m*(b[1][1]-b[0][1])+6*m*t*(b[2][1]-b[1][1])+3*t*t*(b[3][1]-b[2][1])]; };
-  const bezD2 = (b,t) => { const m=1-t; return [6*m*(b[2][0]-2*b[1][0]+b[0][0])+6*t*(b[3][0]-2*b[2][0]+b[1][0]), 6*m*(b[2][1]-2*b[1][1]+b[0][1])+6*t*(b[3][1]-2*b[2][1]+b[1][1])]; };
-  function fitCubic(pts, first, last, t1, t2, errSq, out){
-    const p0 = pts[first], p3 = pts[last];
-    if (last - first === 1){ const d = VV.dist(p0,p3)/3; out.push([p0, VV.add(p0,VV.mul(t1,d)), VV.add(p3,VV.mul(t2,d)), p3]); return; }
-    let u = [0]; for (let i=first+1;i<=last;i++) u.push(u[u.length-1] + VV.dist(pts[i],pts[i-1])); const tot = u[u.length-1] || 1; u = u.map(v=>v/tot);
-    const gen = u => {
-      const C=[[0,0],[0,0]], X=[0,0];
-      for (let i=0;i<u.length;i++){
-        const ui=u[i], m=1-ui, b0=m*m*m, b1=3*ui*m*m, b2=3*ui*ui*m, b3=ui*ui*ui, a1=VV.mul(t1,b1), a2=VV.mul(t2,b2);
-        C[0][0]+=VV.dot(a1,a1); C[0][1]+=VV.dot(a1,a2); C[1][1]+=VV.dot(a2,a2);
-        const tmp = VV.sub(pts[first+i], VV.add(VV.mul(p0,b0+b1), VV.mul(p3,b2+b3))); X[0]+=VV.dot(a1,tmp); X[1]+=VV.dot(a2,tmp);
-      }
-      C[1][0]=C[0][1];
-      const det = C[0][0]*C[1][1]-C[1][0]*C[0][1], aL = det===0?0:(X[0]*C[1][1]-X[1]*C[0][1])/det, aR = det===0?0:(C[0][0]*X[1]-C[1][0]*X[0])/det, seg = VV.dist(p0,p3);
-      if (aL < 1e-6*seg || aR < 1e-6*seg){ const d = seg/3; return [p0, VV.add(p0,VV.mul(t1,d)), VV.add(p3,VV.mul(t2,d)), p3]; }
-      return [p0, VV.add(p0,VV.mul(t1,aL)), VV.add(p3,VV.mul(t2,aR)), p3];
-    };
-    const maxErr = (b,u) => { let mx=0, sp=Math.floor((last-first+1)/2); for (let i=1;i<u.length-1;i++){ const q=bezAt(b,u[i]), dx=q[0]-pts[first+i][0], dy=q[1]-pts[first+i][1], d=dx*dx+dy*dy; if (d>=mx){ mx=d; sp=first+i; } } return [mx, sp]; };
-    let b = gen(u), [me, sp] = maxErr(b,u);
-    if (me < errSq){ out.push(b); return; }
-    if (me < errSq*16){
-      for (let it=0; it<12; it++){
-        u = u.map((ui,i)=>{ const q=bezAt(b,ui), d=VV.sub(q,pts[first+i]), d1=bezD1(b,ui), d2=bezD2(b,ui), den=VV.dot(d1,d1)+VV.dot(d,d2); return den===0 ? ui : Math.min(1,Math.max(0,ui - VV.dot(d,d1)/den)); });
-        b = gen(u); [me, sp] = maxErr(b,u);
-        if (me < errSq){ out.push(b); return; }
-      }
-    }
-    sp = Math.min(last-1, Math.max(first+1, sp));
-    const tc = VV.norm(VV.sub(pts[sp-1], pts[sp+1]));
-    fitCubic(pts, first, sp, t1, tc, errSq, out);
-    fitCubic(pts, sp, last, VV.mul(tc,-1), t2, errSq, out);
-  }
-  function rdpIdx(P, eps, a=0, b=P.length-1, out=[]){
-    if (a===0) out.push(0);
-    let md=-1, mi=a; const [ax,ay]=P[a], [bx,by]=P[b], dl=Math.hypot(bx-ax,by-ay);
-    for (let k=a+1;k<b;k++){ const [px,py]=P[k]; const d = dl<1e-6 ? Math.hypot(px-ax,py-ay) : Math.abs((bx-ax)*(ay-py)-(ax-px)*(by-ay))/dl; if (d>md){md=d;mi=k;} }
-    if (md > eps && b-a > 1){ rdpIdx(P,eps,a,mi,out); rdpIdx(P,eps,mi,b,out); } else out.push(b);
-    return out;
-  }
-  // ek ta open piece (corner-to-corner) ke: lomba sojha part = L, baki = kom anchor er smooth bezier (tangent continuous)
-  function pieceToD(Q, tolL, errSq, Lmin){
-    const n = Q.length, cmds = []; if (n < 2) return cmds;
-    { const a=Q[0], b=Q[n-1], L=VV.dist(a,b);       // pura piece ekta soja line hole: ekta L (slanted side o soja); junction er dui prante deviation ignore
-      if (L >= Lmin){ const lo=Math.floor(n*0.2), hi=Math.max(lo+2, Math.ceil(n*0.8)), M=Q.slice(lo,hi);
-        const m=M.reduce((t,q)=>[t[0]+q[0]/M.length,t[1]+q[1]/M.length],[0,0]); let sxx=0,sxy=0,syy=0; for (const q of M){ const dx=q[0]-m[0], dy=q[1]-m[1]; sxx+=dx*dx; sxy+=dx*dy; syy+=dy*dy; }
-        const th=0.5*Math.atan2(2*sxy,sxx-syy); let d=[Math.cos(th),Math.sin(th)]; if (d[0]*(b[0]-a[0])+d[1]*(b[1]-a[1])<0) d=[-d[0],-d[1]];
-        let md=0; for (const q of M) md=Math.max(md, Math.abs((q[0]-m[0])*d[1]-(q[1]-m[1])*d[0]));
-        const dirOk = Math.abs((b[0]-a[0])*d[1]-(b[1]-a[1])*d[0])/L < 0.2*L;      // chord ar fit direction ~ same
-        let mdAll=0; for (const q of Q) mdAll=Math.max(mdAll, Math.abs((q[0]-m[0])*d[1]-(q[1]-m[1])*d[0]));
-        if (md <= tolL*1.5 && mdAll <= Math.min(Math.sqrt(errSq)*2.3, Math.max(tolL*3, 0.07*L)) && dirOk){ const t=(b[0]-a[0])*d[0]+(b[1]-a[1])*d[1], pb=[a[0]+d[0]*t, a[1]+d[1]*t], L2=Math.hypot(pb[0]-a[0],pb[1]-a[1]), ang=Math.atan2(pb[1]-a[1],pb[0]-a[0]), A=Math.abs(ang), SN=0.13;
-          if (A<SN||Math.abs(A-Math.PI)<SN) pb[1]=a[1]; else if (Math.abs(A-Math.PI/2)<SN) pb[0]=a[0];
-          else if (Math.abs(A-Math.PI/4)<SN*0.7||Math.abs(A-3*Math.PI/4)<SN*0.7){ const sx=pb[0]>=a[0]?1:-1, sy=pb[1]>=a[1]?1:-1; pb[0]=a[0]+sx*L2/Math.SQRT2; pb[1]=a[1]+sy*L2/Math.SQRT2; }
-          return [{ t:"L", p:pb }]; } } }
-    const idx = rdpIdx(Q, tolL), segs = [];
-    for (let k=0;k<idx.length-1;k++) segs.push({ a:idx[k], b:idx[k+1], long: VV.dist(Q[idx[k]],Q[idx[k+1]]) >= Lmin });
-    { const tn = []; for (let k=0;k<segs.length-1;k++){ const u = VV.sub(Q[segs[k].b],Q[segs[k].a]), v = VV.sub(Q[segs[k+1].b],Q[segs[k+1].a]); tn.push(Math.atan2(u[0]*v[1]-u[1]*v[0], u[0]*v[0]+u[1]*v[1])); }
-      for (let k=0;k<tn.length;k++){
-        const same = k+1<tn.length && tn[k]*tn[k+1] > 0 && Math.abs(tn[k]) >= 0.2 && Math.abs(tn[k+1]) >= 0.2;
-        if (same || Math.abs(tn[k]) >= 0.5){ segs[k].long = false; segs[k+1].long = false; if (same && k+2<segs.length) segs[k+2].long = false; }
-      } }
-    const dir = sg => VV.norm(VV.sub(Q[sg.b], Q[sg.a])), est = (pts, start) => { const k = Math.min(pts.length-1, 4); return start ? VV.norm(VV.sub(pts[k],pts[0])) : VV.norm(VV.sub(pts[pts.length-1-k], pts[pts.length-1])); };
-    let i = 0;
-    while (i < segs.length){
-      const sg = segs[i];
-      if (sg.long){
-        const pa = Q[sg.a], pb = Q[sg.b], ang = Math.atan2(pb[1]-pa[1], pb[0]-pa[0]), A = Math.abs(ang), SN = 0.07;      // ~4 degree er moddhe hole H/V snap
-        if (A < SN || Math.abs(A-Math.PI) < SN) pb[1] = pa[1];
-        else if (Math.abs(A-Math.PI/2) < SN) pb[0] = pa[0];
-        else if (Math.abs(A-Math.PI/4) < SN*0.7 || Math.abs(A-3*Math.PI/4) < SN*0.7){ const L = Math.hypot(pb[0]-pa[0], pb[1]-pa[1]), sx = pb[0]>=pa[0]?1:-1, sy = pb[1]>=pa[1]?1:-1; pb[0] = pa[0]+sx*L/Math.SQRT2; pb[1] = pa[1]+sy*L/Math.SQRT2; }   // 45 degree snap
-        cmds.push({ t:"L", p:pb }); i++; continue;
-      }
-      let j = i; while (j < segs.length && !segs[j].long) j++;
-      const pts = Q.slice(segs[i].a, segs[j-1].b+1);
-      if (pts.length === 2){ cmds.push({ t:"L", p:pts[1] }); i = j; continue; }
-      const t1 = (i>0 && segs[i-1].long) ? dir(segs[i-1]) : est(pts,true), t2 = (j<segs.length && segs[j].long) ? VV.mul(dir(segs[j]),-1) : est(pts,false), out = [];
-      fitCubic(pts, 0, pts.length-1, t1, t2, errSq, out);
-      for (const b of out){ if (VV.dist(b[0],b[3]) < 0.05 && VV.dist(b[0],b[1]) < 0.05) continue; cmds.push({ t:"C", c1:b[1], c2:b[2], p:b[3] }); }
-      i = j;
-    }
-    return cmds;
-  }
-  // sob path er anchor x/y gulo ke cluster kore align kore (ek line e thaka line same line e boshe), control point sathe sathe soray
-  function snapAll(items, tol){
-    const anchors = [];
-    for (const it of items){
-      anchors.push({ p:it.start, fol:it.cmds.length && it.cmds[0].t==="C" ? [it.cmds[0].c1] : [] });
-      it.cmds.forEach((c,k)=>{ const fol = []; if (c.t==="C") fol.push(c.c2); const nx = it.cmds[k+1]; if (nx && nx.t==="C") fol.push(nx.c1); anchors.push({ p:c.p, fol }); });
-    }
-    for (const ax of [0,1]){
-      const order = anchors.map((a,i)=>i).sort((i,j)=>anchors[i].p[ax]-anchors[j].p[ax]);
-      let grp = [];
-      const flush = () => { if (grp.length > 1){ const m = grp.reduce((t,i)=>t+anchors[i].p[ax],0)/grp.length; for (const i of grp){ const d = m-anchors[i].p[ax]; anchors[i].p[ax] = m; anchors[i].fol.forEach(q=>{ q[ax]+=d; }); } } grp = []; };
-      for (const i of order){ if (grp.length && anchors[i].p[ax]-anchors[grp[grp.length-1]].p[ax] > tol) flush(); grp.push(i); }
-      flush();
-    }
-  }
-
-  /* ---------- Local centerline trace (AI fail/kom match hole fallback): mask -> skeleton -> stroke paths ---------- */
-  // Image theke skeleton (stroke er majhkhaner line) ber kore editable stroke <path> banay. Fill/outline na.
-  async function traceSvg(it){
-    const sc = Math.min(4, 512/Math.max(it.w,it.h));
-    const W = Math.max(8, Math.round(it.w*sc)), H = Math.max(8, Math.round(it.h*sc));
-    const base = await toMask(it.dataUrl, W, H, true), PW = W+2, PH = H+2;
-    const g = new Uint8Array(PW*PH);
-    for (let y=0;y<H;y++) for (let x=0;x<W;x++) g[(y+1)*PW+x+1] = base[y*W+x];
-    let any = 0; for (let i=0;i<g.length;i++) any += g[i];
-    if (any < 4) throw new Error("Image e kono line paoa jay nai.");
-    // distance transform (chamfer) = stroke width mapar jonno
-    const dt = new Float32Array(PW*PH), INF = 1e9;
-    for (let i=0;i<dt.length;i++) dt[i] = g[i] ? INF : 0;
-    for (let y=1;y<PH-1;y++) for (let x=1;x<PW-1;x++){ const i=y*PW+x; if (!g[i]) continue;
-      dt[i] = Math.min(dt[i], dt[i-1]+1, dt[i-PW]+1, dt[i-PW-1]+1.414, dt[i-PW+1]+1.414); }
-    for (let y=PH-2;y>=1;y--) for (let x=PW-2;x>=1;x--){ const i=y*PW+x; if (!g[i]) continue;
-      dt[i] = Math.min(dt[i], dt[i+1]+1, dt[i+PW]+1, dt[i+PW+1]+1.414, dt[i+PW-1]+1.414); }
-    // Zhang-Suen thinning
-    const N8 = [-PW, -PW+1, 1, PW+1, PW, PW-1, -1, -PW-1];
-    const s = Uint8Array.from(g);
-    for (let ch=1; ch;){
-      ch = 0;
-      for (let step=0; step<2; step++){
-        const del = [];
-        for (let y=1;y<PH-1;y++) for (let x=1;x<PW-1;x++){
-          const i=y*PW+x; if (!s[i]) continue;
-          const p = N8.map(o=>s[i+o]); let B=0, A=0;
-          for (let k=0;k<8;k++){ B+=p[k]; if (!p[k] && p[(k+1)%8]) A++; }
-          if (B<2 || B>6 || A!==1) continue;
-          if (step===0 ? (p[0]&&p[2]&&p[4]) || (p[2]&&p[4]&&p[6]) : (p[0]&&p[2]&&p[6]) || (p[0]&&p[4]&&p[6])) continue;
-          del.push(i);
-        }
-        if (del.length){ ch = 1; for (const i of del) s[i] = 0; }
-      }
-    }
-    const cnt = i => { let c=0; for (let k=0;k<8;k++) c += s[i+N8[k]]; return c; };
-    // staircase pixel gulo soriye pure 1px skeleton
-    const clean = () => { for (let y=1;y<PH-1;y++) for (let x=1;x<PW-1;x++){
-      const i=y*PW+x; if (!s[i]) continue;
-      const nb = []; for (let k=0;k<8;k++) if (s[i+N8[k]]) nb.push(k);
-      if (nb.length===2){ const d = Math.abs(nb[0]-nb[1]); if (d===1 || d===7) s[i] = 0; }
-    } };
-    clean();
-    // global stroke width (work px)
-    const ws = []; for (let i=0;i<s.length;i++) if (s[i]) ws.push(2*dt[i]-1);
-    ws.sort((a,b)=>a-b);
-    const gW = Math.max(1, ws.length ? ws[Math.floor(ws.length/2)] : 2);
-    // chhoto spur (shakha) soriye dao
-    const L = gW*1.1 + 2;
-    for (let pass=0; pass<2; pass++){
-      for (let i=0;i<s.length;i++){
-        if (!s[i] || cnt(i)!==1) continue;
-        const walk = [i]; let prev = -1, cur = i, hit = false;
-        for (;;){
-          const nx = []; for (let k=0;k<8;k++){ const q = cur+N8[k]; if (s[q] && q!==prev) nx.push(q); }
-          if (nx.length!==1){ hit = nx.length>1; break; }
-          const q = nx[0]; if (cnt(q) > 2){ hit = true; break; }
-          prev = cur; cur = q; walk.push(q); if (walk.length > L) break;
-        }
-        if (hit && walk.length <= L) for (const q of walk) s[q] = 0;
-      }
-      clean();
-    }
-    // trace: polyline gulo
-    const vis = new Uint8Array(s.length), paths = [];
-    const nbs = (i, filt) => { const o=[]; for (let k=0;k<8;k++){ const q=i+N8[k]; if (s[q] && filt(q)) o.push(q); } return o; };
-    const xy = i => [ (i%PW)-1+0.5, Math.floor(i/PW)-1+0.5 ];
-    function walkFrom(start, joinTo){
-      const pts = [start]; vis[start] = 1; let cur = start, dir = null, closed = false;
-      if (joinTo !== undefined) pts.unshift(joinTo);
-      for (;;){
-        let c = nbs(cur, q=>!vis[q]);
-        if (!c.length){
-          const v = nbs(cur, q=>q!==pts[pts.length-2] && vis[q] && q!==cur);
-          if (pts.length > 3 && v.length){
-            const e = v.find(q=>q===pts[0]) !== undefined ? pts[0] : v[0];
-            pts.push(e); closed = (e===pts[0]);
-          }
-          break;
-        }
-        if (c.length>1 && dir){
-          const [cx,cy] = xy(cur); let bb = -2, bq = c[0];
-          for (const q of c){ const [qx,qy]=xy(q), dx=qx-cx, dy=qy-cy, l=Math.hypot(dx,dy), sco=(dx*dir[0]+dy*dir[1])/l - (l>1.2?0.05:0); if (sco>bb){bb=sco;bq=q;} }
-          c = [bq];
-        } else if (c.length>1){ c = [c.find(q=>Math.abs(q-cur)===1||Math.abs(q-cur)===PW) || c[0]]; }
-        const q = c[0]; vis[q] = 1;
-        const a = xy(pts[Math.max(0,pts.length-3)]), b = xy(q); const dx=b[0]-a[0], dy=b[1]-a[1], l=Math.hypot(dx,dy)||1; dir=[dx/l,dy/l];
-        pts.push(q); cur = q;
-      }
-      return { pts, closed };
-    }
-    for (let i=0;i<s.length;i++) if (s[i] && !vis[i] && cnt(i)<=1){
-      const j = nbs(i, q=>vis[q])[0];
-      const r = walkFrom(i, j); if (r.pts.length>=2 || j===undefined) paths.push(r);
-    }
-    for (let i=0;i<s.length;i++) if (s[i] && !vis[i]){
-      const j = nbs(i, q=>vis[q])[0];
-      if (j!==undefined){ const r = walkFrom(i, j); if (r.pts.length>=5) paths.push(r); else r.pts.forEach(q=>{}); continue; }
-      const r = walkFrom(i); paths.push(r);
-    }
-    // polyline -> smooth spline path
-    const rdp = (P, eps) => {
-      if (P.length<3) return P;
-      const [ax,ay]=P[0],[bx,by]=P[P.length-1], dl=Math.hypot(bx-ax,by-ay); let md=-1, mi=0;
-      for (let k=1;k<P.length-1;k++){ const [px,py]=P[k]; const d = dl<1e-6 ? Math.hypot(px-ax,py-ay) : Math.abs((bx-ax)*(ay-py)-(ax-px)*(by-ay))/dl; if (d>md){md=d;mi=k;} }
-      if (md<=eps) return [P[0],P[P.length-1]];
-      const l = rdp(P.slice(0,mi+1),eps), r = rdp(P.slice(mi),eps); return l.slice(0,-1).concat(r);
-    };
-    const f1 = v => Math.round(v/sc*10)/10;
-    const spline = (P, closed) => {          // Catmull-Rom -> cubic bezier
-      if (P.length===2) return `L${f1(P[1][0])} ${f1(P[1][1])}`;
-      const n = P.length, at = k => closed ? P[(k+n)%n] : P[Math.max(0,Math.min(n-1,k))];
-      let d = ""; const cnt2 = closed ? n : n-1;
-      for (let k=0;k<cnt2;k++){
-        const p0=at(k-1),p1=at(k),p2=at(k+1),p3=at(k+2);
-        d += `C${f1(p1[0]+(p2[0]-p0[0])/6)} ${f1(p1[1]+(p2[1]-p0[1])/6)} ${f1(p2[0]-(p3[0]-p1[0])/6)} ${f1(p2[1]-(p3[1]-p1[1])/6)} ${f1(p2[0])} ${f1(p2[1])}`;
-      }
-      return d;
-    };
-    // ---- cleanup: kachakachi dui open path ke jure dao (peak/bend e bhenge jay), ar ek e line er dupe path bad ----
-    { const ep = (pa, e) => xy(pa.pts[e ? pa.pts.length-1 : 0]);
-      for (let guard=0; guard<200; guard++){
-        let best = null;
-        const ends = []; paths.forEach((pa,k)=>{ if (!pa.closed && pa.pts.length>=4){ ends.push({k,e:0,p:ep(pa,0)}); ends.push({k,e:1,p:ep(pa,1)}); } });
-        for (let a=0;a<ends.length;a++) for (let b=a+1;b<ends.length;b++){
-          if (ends[a].k===ends[b].k) continue; const d = VV.dist(ends[a].p, ends[b].p); if (d > gW*1.5) continue;
-          if (ends.some((o,q)=>q!==a && q!==b && (VV.dist(o.p,ends[a].p) < gW*1.8 || VV.dist(o.p,ends[b].p) < gW*1.8))) continue;     // 3-way junction: jura jabe na
-          if (!best || d < best.d) best = { a:ends[a], b:ends[b], d };
-        }
-        if (!best) break;
-        const A = paths[best.a.k], B = paths[best.b.k];
-        const ap = best.a.e ? A.pts.slice() : A.pts.slice().reverse(), bp = best.b.e ? B.pts.slice().reverse() : B.pts.slice();
-        const merged = { pts: ap.concat(bp), closed:false };
-        paths.splice(Math.max(best.a.k,best.b.k),1); paths.splice(Math.min(best.a.k,best.b.k),1); paths.push(merged);
-      }
-      const gw = Math.ceil(512/Math.max(1,gW)) , cell = Math.max(2, gW*0.5), GX = Math.ceil((PW+4)/cell)+2, GY = Math.ceil((Math.floor(s.length/PW)+4)/cell)+2, mark = new Uint8Array(GX*GY);
-      const rr = Math.max(1, Math.ceil(gW*0.8/cell)), order = paths.map((pa,k)=>k).sort((i,j)=>paths[j].pts.length-paths[i].pts.length), drop = new Set();
-      for (const k of order){
-        const pts = paths[k].pts.map(xy); let cov = 0;
-        for (const q of pts) if (mark[Math.floor(q[1]/cell+1)*GX + Math.floor(q[0]/cell+1)]) cov++;
-        if (!paths[k].closed && cov >= pts.length*0.9 && order.indexOf(k) > 0){ drop.add(k); continue; }
-        for (const q of pts){ const cx = Math.floor(q[0]/cell+1), cy = Math.floor(q[1]/cell+1); for (let dy=-rr;dy<=rr;dy++) for (let dx=-rr;dx<=rr;dx++){ const X=cx+dx, Y=cy+dy; if (X>=0&&Y>=0&&X<GX&&Y<GY) mark[Y*GX+X]=1; } }
-      }
-      if (drop.size) for (let k=paths.length-1;k>=0;k--) if (drop.has(k)) paths.splice(k,1);
-    }
-    const kk0 = Math.max(3, Math.round(gW*0.8));
-    const out = [];
-    for (const pa of paths){
-      let P = pa.pts.map(xy), closed = pa.closed && P.length>6;
-      if (closed) P.pop();
-      const wv = pa.pts.map(i=>2*dt[i]-1).filter(v=>v>0).sort((a,b)=>a-b), pw = wv.length ? wv[Math.floor(wv.length/2)] : gW;
-      const width = Math.abs(pw-gW)/gW < 0.35 ? gW : pw;
-      const sw = Math.round(width/sc*10)/10;
-      if (pw < gW*0.45 && P.length < 8) continue;          // noise (patla chhoto fota) bad
-      if (P.length<3 && pw < gW*1.25) continue;            // ekta pixel er noise bad (boro dot hole thakbe)
-      if (P.length<3){          // dot / chhoto line
-        const a=P[0], b=P[P.length-1];
-        out.push(`<path d="M${f1(a[0])} ${f1(a[1])}L${f1(b[0])} ${f1(b[1])}" fill="none" stroke="#111" stroke-width="${Math.round(pw/sc*10)/10}"/>`); continue;
-      }
-      let plen = 0; for (let i=1;i<P.length;i++) plen += Math.hypot(P[i][0]-P[i-1][0], P[i][1]-P[i-1][1]);
-      if (!closed && plen < gW*1.6) continue;              // khub chhoto tukro (noise) bad
-      const n = P.length, kk = Math.max(3, Math.min(kk0, Math.floor(n/8)));
-      const win = Math.max(1, Math.min(Math.round(gW*0.6), Math.floor(n/10)));
-      const smooth = (A, cl) => { let X = A; for (let ps=0; ps<3; ps++) X = X.map((p,i)=>{
-        if (!cl && (i===0||i===X.length-1)) return p; let sx=0,sy=0,c=0;
-        for (let d=-win;d<=win;d++){ const j = cl ? (i+d+X.length)%X.length : i+d; if (j<0||j>=X.length) continue; sx+=X[j][0]; sy+=X[j][1]; c++; }
-        return [sx/c,sy/c]; }); return X; };
-      const tolL = Math.max(0.7, gW*0.11), errSq = Math.pow(Math.max(1, gW*0.24), 2), Lmin = Math.max(gW*2.5, 12), f = f1;
-      const pathLen = (A) => { let L=0; for (let i=1;i<A.length;i++) L += VV.dist(A[i],A[i-1]); return L; };
-      if (pw < gW*0.9 && pathLen(P) < gW*1.8) continue;                      // chhoto noise
-      if (closed){ let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9; for (const q of P){ a0=Math.min(a0,q[0]); a1=Math.max(a1,q[0]); b0=Math.min(b0,q[1]); b1=Math.max(b1,q[1]); } if (Math.min(a1-a0,b1-b0) < gW*1.3 && Math.max(a1-a0,b1-b0) < gW*7) continue; }   // patla sliver loop = noise
-      // ---- sharp corner: dui pashe lomba soja line thakle ar tader angle boro hole corner; corner point = dui line er intersection ----
-      const at = (i) => closed ? P[((i%n)+n)%n] : P[Math.max(0,Math.min(n-1,i))];
-      const Lw = Math.max(kk*3, 14);
-      const lineFit = (pts) => {                      // PCA line fit: [centroid, dir, max deviation]
-        const m = pts.reduce((t,q)=>[t[0]+q[0]/pts.length,t[1]+q[1]/pts.length],[0,0]);
-        let sxx=0,sxy=0,syy=0; for (const q of pts){ const dx=q[0]-m[0], dy=q[1]-m[1]; sxx+=dx*dx; sxy+=dx*dy; syy+=dy*dy; }
-        const th = 0.5*Math.atan2(2*sxy, sxx-syy); let d=[Math.cos(th),Math.sin(th)];
-        if (VV.dot(d, VV.sub(pts[pts.length-1], pts[0])) < 0) d = [-d[0],-d[1]];
-        let md=0; for (const q of pts){ md = Math.max(md, Math.abs((q[0]-m[0])*d[1]-(q[1]-m[1])*d[0])); }
-        return [m, d, md];
-      };
-      const cand = [];
-      for (let i=0;i<n;i++){
-        let best = null;
-        for (const sf of [1, 0.65, 0.45]){            // multi-scale: chhoto slanted side e o corner dhora porbe
-          const Lq = Math.max(Math.round(Lw*sf), kk*2+2), avail = closed ? Lq : Math.min(Lq, i, n-1-i);
-          if (avail < kk*2) continue;
-          const A=[], C=[]; for (let k=avail;k>=kk;k--) A.push(at(i-k)); for (let k=kk;k<=avail;k++) C.push(at(i+k));
-          const [mA,dA,eA]=lineFit(A), [mC,dC,eC]=lineFit(C), lim = Math.max(1.0, gW*0.15);
-          if (eA > lim || eC > lim) continue;
-          const tt = Math.acos(Math.max(-1,Math.min(1, VV.dot(dA,dC))));
-          if (tt < (sf===1 ? 0.4 : 0.75)) continue;
-          if (!best || tt > best.tt) best = { i, tt, mA, dA, mC, dC };
-        }
-        if (best) cand.push(best);
-      }
-      cand.sort((a,b)=>b.tt-a.tt);
-      const corn = [];
-      for (const c of cand) if (corn.every(o=>Math.min(Math.abs(c.i-o.i), closed ? n-Math.abs(c.i-o.i) : 1e9) > kk*2)) corn.push(c);
-      corn.sort((a,b)=>a.i-b.i);
-      { // kachakachi corner cluster: gol kona (arc) hole sob bad (curve fit kore), noile ekta sharp corner e merge
-        const lim = gW*3.5, dI = (a,b) => closed ? Math.min(Math.abs(a-b), n-Math.abs(a-b)) : Math.abs(a-b);
-        const groups = []; for (const c of corn){ const g = groups[groups.length-1]; if (c.tt < 1.5 && g && g[0].tt < 1.5 && dI(c.i, g[g.length-1].i) < lim) g.push(c); else groups.push([c]); }
-        const keep = [];
-        for (const g of groups){
-          if (g.length < 3){ keep.push(...g); continue; }
-          const A = g[0], C = g[g.length-1], tt = Math.acos(Math.max(-1,Math.min(1, VV.dot(A.dA, C.dC))));
-          if (tt > 1.2 && tt < 2.0 && g.length >= 3 && g.every(c=>c.tt < 1.5) && dI(A.i, C.i) < gW*4.4){          // asol gol kona hole ekta cubic e fit hobe (chamfer/slant hole hobe na)
-            const a0 = (closed ? A.i : Math.max(0, A.i)) - kk*2, b0 = C.i + kk*2, pts = []; for (let q=a0; q<=b0; q++) pts.push(at(q));
-            const t1 = VV.norm(VV.sub(pts[Math.min(4,pts.length-1)], pts[0])), t2 = VV.norm(VV.sub(pts[pts.length-5], pts[pts.length-1])), o = [];
-            if (pts.length > 10){ fitCubic(pts, 0, pts.length-1, t1, t2, Math.pow(Math.max(0.9, gW*0.13),2), o); if (o.length === 1) continue; }
-          }                            // gol kona: corner nai
-          keep.push(...g);
-        }
-        corn.length = 0; corn.push(...keep);
-      }
-      for (let k=corn.length-1;k>=0;k--){      // moshrin curve (arc) er majhe jeno corner na boshe: duidik mila ekta cubic e fit hole = curve
-        const c=corn[k]; if (c.tt >= 0.95) continue;
-        { const R2 = Math.round(Lw*2.2), av = closed ? R2 : Math.min(R2, c.i, n-1-c.i);       // dui pashe lomba soja line thakle ota asol corner, curve na
-          if (av >= Lw){ const A=[], C=[]; for (let q=av;q>=kk;q--) A.push(at(c.i-q)); for (let q=kk;q<=av;q++) C.push(at(c.i+q));
-            const eA2 = lineFit(A)[2], eC2 = lineFit(C)[2], lm = Math.max(1.0, gW*0.2); if (eA2 <= lm && eC2 <= lm) continue; } }
-        const R = Math.max(Lw, kk*3); if (!closed && (c.i < R || n-1-c.i < R)) continue;
-        const pts=[]; for (let d=-R; d<=R; d++) pts.push(at(c.i+d));
-        const t1 = VV.norm(VV.sub(pts[Math.min(4,pts.length-1)], pts[0])), t2 = VV.norm(VV.sub(pts[pts.length-5], pts[pts.length-1])), o=[];
-        fitCubic(pts, 0, pts.length-1, t1, t2, Math.pow(Math.max(0.9, gW*0.12),2), o);
-        if (o.length === 1) corn.splice(k,1);
-      }
-      if (!closed){      // junction er kache chhoto bend (skeleton er noise) = corner na; soja line e merge
-        for (let k=corn.length-1;k>=0;k--){ const c=corn[k]; if (c.tt >= 0.7) continue;
-          const nx = k+1<corn.length ? corn[k+1].i : n-1, pv = k>0 ? corn[k-1].i : 0;
-          if (Math.min(nx-c.i, c.i-pv) < gW*2.5 || (k===corn.length-1 && n-1-c.i < gW*4) || (k===0 && c.i < gW*4)) corn.splice(k,1); }
-      }
-      const cornerPt = (c) => {                        // dui line er intersection (door hole raw point e fall back)
-        const det = c.dA[0]*(-c.dC[1]) - c.dA[1]*(-c.dC[0]); const raw = P[c.i];
-        if (Math.abs(det) < 1e-3) return [raw[0], raw[1]];
-        const rx = c.mC[0]-c.mA[0], ry = c.mC[1]-c.mA[1], s = (rx*(-c.dC[1]) - ry*(-c.dC[0]))/det, X = [c.mA[0]+s*c.dA[0], c.mA[1]+s*c.dA[1]];
-        return VV.dist(X, raw) <= gW*2.6 ? X : [raw[0], raw[1]];
-      };
-      if (closed){        // circle / ellipse age check (corner detect e polygon hoye jay na)
-        let bx0=1e9,bx1=-1e9,by0=1e9,by1=-1e9; for (const q of P){ bx0=Math.min(bx0,q[0]); bx1=Math.max(bx1,q[0]); by0=Math.min(by0,q[1]); by1=Math.max(by1,q[1]); }
-        const tiny = Math.max(bx1-bx0, by1-by0) < gW*5.5, sm0 = tiny ? smooth(P, true) : P; let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9; for (const q of sm0){ x0=Math.min(x0,q[0]); x1=Math.max(x1,q[0]); y0=Math.min(y0,q[1]); y1=Math.max(y1,q[1]); }
-        const cx=(x0+x1)/2, cy=(y0+y1)/2, rx=(x1-x0)/2, ry=(y1-y0)/2; let md0 = 1e9;
-        if (rx>2 && ry>2){ md0 = 0; for (const q of sm0){ const rr = Math.hypot((q[0]-cx)/rx,(q[1]-cy)/ry); md0 = Math.max(md0, Math.abs(rr-1)*Math.min(rx,ry)); } }
-        if (md0 <= (tiny ? Math.max(tolL*1.6, 0.3*gW) : Math.min(tolL*2.0, 0.05*Math.min(rx,ry)+0.8))){
-          out.push(Math.abs(rx-ry) <= tolL*1.5
-            ? `<circle cx="${f(cx)}" cy="${f(cy)}" r="${f((rx+ry)/2)}" fill="none" stroke="#111" stroke-width="${sw}"/>`
-            : `<ellipse cx="${f(cx)}" cy="${f(cy)}" rx="${f(rx)}" ry="${f(ry)}" fill="none" stroke="#111" stroke-width="${sw}"/>`);
-          continue;
-        }
-      }
-      let item;
-      const pieceFrom = (idxA, idxB, XA, XB) => {      // raw point er range (corner er chamfer bad diye) + corner point
-        const t = (x) => x ? Math.min(kk, Math.max(0, Math.floor((idxB-idxA)/3))) : 0;
-        const a = idxA + t(XA), b = idxB - t(XB), Q = [];
-        if (XA) Q.push(XA); else Q.push(at(idxA));
-        for (let k=a+(XA?0:1); k<=b-(XB?0:1); k++) if (k>idxA && k<idxB) Q.push(at(k));
-        if (XB) Q.push(XB); else Q.push(at(idxB));
-        return smooth(Q, false);
-      };
-      if (!closed){
-        const cmds = []; const idxs = [0, ...corn.map(c=>c.i), n-1], Xs = [null, ...corn.map(cornerPt), null];
-        let first = null;
-        for (let c=0;c<idxs.length-1;c++){ const Q = pieceFrom(idxs[c], idxs[c+1], c>0?Xs[c]:null, c<idxs.length-2?Xs[c+1]:null); if (!first) first = Q; cmds.push(...pieceToD(Q, tolL, errSq, Lmin)); }
-        item = { kind:"path", start:first[0], cmds, closed:false, sw };
-      } else if (corn.length){
-        // closed + corner: pehla corner theke shuru kore rotate
-        const c0 = corn[0].i, R = P.slice(c0).concat(P.slice(0,c0)); R.push([R[0][0],R[0][1]]);
-        const rot = corn.map(c=>({ ...c, i:(c.i-c0+n)%n })).sort((a,b)=>a.i-b.i);
-        const Pn = P; const Pr = R, nr = n;
-        const Xs = rot.map(c=>cornerPt({ ...c, i:(c.i+c0)%n }));
-        const idxs = [...rot.map(c=>c.i), nr], Xe = [...Xs, Xs[0]], cmds = [];
-        const atR = (i) => Pr[Math.max(0,Math.min(Pr.length-1,i))];
-        for (let c=0;c<idxs.length-1;c++){
-          const iA = idxs[c], iB = idxs[c+1], XA = Xe[c], XB = Xe[c+1];
-          const t = Math.min(kk, Math.max(0, Math.floor((iB-iA)/3))), Q = [XA];
-          for (let k=iA+t; k<=iB-t; k++) if (k>iA && k<iB) Q.push(atR(k));
-          Q.push(XB);
-          cmds.push(...pieceToD(smooth(Q,false), tolL, errSq, Lmin));
-        }
-        item = { kind:"path", start:Xs[0], cmds, closed:true, sw };
-      } else {
-        const sm = smooth(P, true);
-        let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9; for (const q of sm){ x0=Math.min(x0,q[0]); x1=Math.max(x1,q[0]); y0=Math.min(y0,q[1]); y1=Math.max(y1,q[1]); }
-        const cx=(x0+x1)/2, cy=(y0+y1)/2, rx=(x1-x0)/2, ry=(y1-y0)/2;
-        if (Math.min(rx,ry)*2 < gW*0.8 && Math.max(rx,ry)*2 < gW*6) continue;     // patla sliver loop = noise
-        let maxDev = 0; if (rx>2 && ry>2) for (const q of sm){ const rr = Math.hypot((q[0]-cx)/rx,(q[1]-cy)/ry); maxDev = Math.max(maxDev, Math.abs(rr-1)*Math.min(rx,ry)); } else maxDev = 1e9;
-        if (maxDev <= Math.min(tolL*1.6, 0.05*Math.min(rx,ry)+0.6)){            // circle / ellipse: matro ekta element
-          out.push(Math.abs(rx-ry) <= tolL*1.5
-            ? `<circle cx="${f(cx)}" cy="${f(cy)}" r="${f((rx+ry)/2)}" fill="none" stroke="#111" stroke-width="${sw}"/>`
-            : `<ellipse cx="${f(cx)}" cy="${f(cy)}" rx="${f(rx)}" ry="${f(ry)}" fill="none" stroke="#111" stroke-width="${sw}"/>`);
-          continue;
-        }
-        let start = 0;
-        { const idxs = rdpIdx(sm.concat([sm[0]]), tolL); for (let k=0;k<idxs.length-1;k++) if (VV.dist(sm[idxs[k]], sm[idxs[k+1]%sm.length]) >= Lmin){ start = idxs[k]; break; } }
-        const R = sm.slice(start).concat(sm.slice(0,start)); R.push([R[0][0], R[0][1]]);
-        item = { kind:"path", start:R[0], cmds:pieceToD(R, tolL, errSq, Lmin), closed:true, sw };
-      }
-      out.push(item);
-    }
-    snapAll(out.filter(o=>o.kind==="path" && o.cmds.length), Math.max(1.0, gW*0.1));
-    const Dstr = o => `M${f1(o.start[0])} ${f1(o.start[1])}` + o.cmds.map(c => c.t==="L" ? `L${f1(c.p[0])} ${f1(c.p[1])}` : `C${f1(c.c1[0])} ${f1(c.c1[1])} ${f1(c.c2[0])} ${f1(c.c2[1])} ${f1(c.p[0])} ${f1(c.p[1])}`).join("") + (o.closed ? "Z" : "");
-    for (let k=0;k<out.length;k++) if (typeof out[k] !== "string") out[k] = out[k].cmds.length ? `<path d="${Dstr(out[k])}" fill="none" stroke="#111" stroke-width="${out[k].sw}"/>` : "";
-    if (!out.some(Boolean)) throw new Error("Trace e kono path paoa jay nai.");
-    return { svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${it.w}" height="${it.h}" viewBox="0 0 ${it.w} ${it.h}">${out.join("")}</svg>`, sw: Math.round(gW/sc*10)/10 };
-  }
-
-  const fbMin = () => ({ on:0.9, on80:0.8, on70:0.7 })[$("fallback").value] ?? null;
-  async function traceInto(it){
-    const t = await traceSvg(it);
-    const svg = sanitize(t.svg, true, it.w, it.h), sc = (await analyze(it, svg)).f1;
-    return { svg, sc, sw: t.sw };
-  }
-
-  async function convertItem(it, label){
-    const extra = $("extra").value.trim();
-    const [sw, grid] = await Promise.all([estimateStroke(it), gridImage(it)]);
-    const prompt = `You are an expert vector illustrator. Convert the line icon in Image 1 into SVG code that reproduces it EXACTLY: same shapes, positions, proportions, gaps and overlaps.
-Image 2 is the same icon with a blue coordinate grid (labels are pixel coordinates, a line every ${gridStep(it)}px). Use it only to read precise coordinates. Never draw the grid.
-First study the icon carefully: list every distinct stroke and shape, where lines connect, where a line stops at a gap, rounded corners and arcs. Then write the SVG.
-${rules(it.w,it.h,sw)}${extra? "\n- Extra: "+extra:""}${it.hint ? "\n- "+it.hint : ""}`;
-    // Gemini kokhono kokhono kata/kharap SVG dey: 3 bar porjonto abar try kore
-    let lastErr;
-    for (let att=1; att<=3; att++){
-      if (S.stop) throw new Error("Stopped.");
-      try {
-        const meta = {};
-        const txt = await gemini([{text:prompt}, imgPart(it.dataUrl), imgPart(grid)], att>1 ? `${label} (SVG kharap chilo, try ${att}/3)` : label, { meta });
-        it.svg = sanitize(extractSvg(txt), true, it.w, it.h);
-        it.model = meta.model || S.usedModel; it.strokeW = sw;
-        return;
-      } catch(e){ if (e.fatal || e.message === "Stopped.") throw e; lastErr = e; }
-    }
-    throw lastErr;
-  }
-
-  // Target match e na pouchano porjonto round chalay.
-  // Protita round e ekta model; je model improve korte pare na (2 bar porpor), sheta ei image er jonno skip hoy.
-  async function improveItem(it, label, maxRounds, force){
-    const T = thr(), cap = maxRounds > 0 ? maxRounds : 9999;
-    if (!it.strokeW) it.strokeW = await estimateStroke(it).catch(()=>null);
-    let best = { svg: it.svg, a: await analyze(it, it.svg).catch(()=>null) };
-    let bestF = best.a ? best.a.f1 : 0, improved = false, round = 0, wave = 0, sticky = null, streak = 0, slow = 0;
-    it.score = bestF;
-    const fail = {};
-    while (best.a && round < cap && ((force && round === 0) || bestF < T)){
-      if (S.stop) break;
-      if (overTime(it) || streak >= 4 || slow >= 3) break;     // somoy shesh, ba atke gese (improve hocche na)
-      let cands = modelPool("improve").filter(m => modelAlive(m) && (fail[m]||0) < 2);
-      if (!cands.length){
-        if (wave < 1){ wave++; for (const k in fail) fail[k] = 0; cands = modelPool("improve").filter(modelAlive); }
-        if (!cands.length) break;                                   // kono model ar improve korte parche na
-      }
-      if (sticky && cands.includes(sticky)) cands = [sticky, ...cands.filter(m=>m!==sticky)];
-      const m = cands[0]; round++;
-      const pct = Math.round(bestF*100);
-      const lb = `${label} — round ${round}/${maxRounds>0?cap:"∞"} · match ${pct}% · ${showModel(m)}`;
-      try {
-        const fmt = r => r.length ? r.map(g=>`x ${g.x0}-${g.x1}, y ${g.y0}-${g.y1}`).join(" | ") : "none";
-        const miss = regions(best.a, it, "miss"), extraR = regions(best.a, it, "extra");
-        const prompt = `Image 1 is the TARGET line icon. Image 2 is a difference map between the TARGET and my current SVG render: RED = parts of the target that my SVG is missing or has in the wrong place (add or move strokes here); BLUE = parts my SVG draws that the target does not have (remove or move them); GRAY = already matching (keep).
-Current match score: ${pct}%. Mismatch locations in full-image pixel coordinates (width ${it.w}, height ${it.h}):
-RED (missing/wrong): ${fmt(miss)}
-BLUE (extra): ${fmt(extraR)}
-Fix every red and blue area: add missing strokes, delete or reposition extra ones, correct curvature, stroke width, corner radii, gaps and overlaps. Keep the matching parts unchanged. Return the full corrected SVG.
-${rules(it.w,it.h,it.strokeW)}${it.hint ? "\n- "+it.hint : ""}\n\nCurrent SVG:\n${best.svg}`;
-        const txt = await gemini([{text:prompt}, imgPart(it.dataUrl), imgPart(diffImage(best.a,it))], lb, { model:m, fast: $("think").value === "low" });
-        const cand = sanitize(extractSvg(txt), true, it.w, it.h);
-        const ca = await analyze(it, cand);
-        const gain = ca.f1 - bestF;
-        if (ca.f1 > bestF + 1e-4){
-          slow = gain < 0.004 ? slow + 1 : 0;                      // onek chhoto improvement = plateau
-          best = { svg:cand, a:ca }; bestF = ca.f1; improved = true; sticky = m; fail[m] = 0; streak = 0;
-          it.svg = cand; it.score = bestF; it.model = m;
-          renderList(); refreshIfCurrent(it);                        // live update
-        } else { fail[m] = (fail[m]||0) + 1; streak++; slow++; }
-      } catch(e){
-        if (e.fatal) throw e;
-        if (S.stop) break;
-        fail[m] = (fail[m]||0) + 2; streak++; slow++;                                  // error hole ei image er jonno skip
-      }
-    }
-    it.svg = best.svg; it.score = bestF;
-    return improved;
-  }
-
-  /* ---------- Part-wise convert: jotil icon ke alada alada part e bhag kore zoom kore convert ---------- */
-  // Protita part er crop boro kore AI ke dewa hoy, tai coordinate onek precise hoy. Tarpor transform diye jure dewa hoy.
-  async function partsOf(it){
-    const { sc, sw, sh } = workSize(it), m = await toMask(it.dataUrl, sw, sh, true);
-    const gw = (it.strokeW || (await estimateStroke(it)) || 4) * sc, r = Math.max(2, Math.round(gw*0.35));
-    const d = dilate(m, sw, sh, r), lab = new Int32Array(sw*sh); let parts = [];
-    for (let s0=0;s0<d.length;s0++){
-      if (!d[s0] || lab[s0]) continue;
-      const id = parts.length+1, st=[s0]; lab[s0]=id; let x0=sw,y0=sh,x1=0,y1=0,ink=0;
-      while (st.length){
-        const p=st.pop(), x=p%sw, y=(p-x)/sw; if (m[p]) ink++;
-        if (x<x0)x0=x; if (x>x1)x1=x; if (y<y0)y0=y; if (y>y1)y1=y;
-        for (let dy=-1;dy<=1;dy++) for (let dx=-1;dx<=1;dx++){ const nx=x+dx, ny=y+dy; if (nx<0||ny<0||nx>=sw||ny>=sh) continue; const q=ny*sw+nx; if (d[q] && !lab[q]){ lab[q]=id; st.push(q); } }
-      }
-      parts.push({ ids:[id], x0, y0, x1, y1, ink });
-    }
-    const total = parts.reduce((a,p)=>a+p.ink,0), rawN = parts.filter(p=>p.ink >= total*0.01).length, lenRel = total / Math.max(1,gw) / Math.max(sw,sh), gap = (a,b) => Math.max(0, Math.max(a.x0-b.x1, b.x0-a.x1)) + Math.max(0, Math.max(a.y0-b.y1, b.y0-a.y1));
-    const merge = (a,b) => { a.ids.push(...b.ids); a.x0=Math.min(a.x0,b.x0); a.y0=Math.min(a.y0,b.y0); a.x1=Math.max(a.x1,b.x1); a.y1=Math.max(a.y1,b.y1); a.ink+=b.ink; };
-    for (;;){                                   // chhoto/beshi part merge kore nao (max 6)
-      if (parts.length < 2) break;
-      parts.sort((a,b)=>a.ink-b.ink); const sm = parts[0];
-      if (sm.ink >= total*0.03 && parts.length <= 6) break;
-      const near = parts.slice(1).sort((a,b)=>gap(sm,a)-gap(sm,b))[0]; merge(near, sm); parts.shift();
-    }
-    return { parts, lab, sc, sw, sh, rawN, lenRel };
-  }
-
-  async function convertParts(it, label, P0, opt){
-    opt = opt || {};
-    const P = P0 || await partsOf(it);
-    const im = await loadImg(it.dataUrl), pad = 8, subs = [];
-    const total = P.parts.reduce((q,x)=>q+x.ink,0);
-    const tileMode = opt.tiles || P.parts.length < 2 || Math.max(...P.parts.map(x=>x.ink)) > total*0.9;     // sob jora lege ache: grid tile e bhag
-    if (tileMode && !opt.tiles) return false;       // sob jora: tile kore kata bhalo na (ek icon er line kete jay), tai pura icon ek sathe
-    const crop = (ox, oy, bw, bh, mine) => {
-      const s = Math.min(4, 420/Math.max(bw,bh)), cw = Math.max(8, Math.round(bw*s)), ch = Math.max(8, Math.round(bh*s));
-      const c = document.createElement("canvas"); c.width=cw; c.height=ch;
-      const x = c.getContext("2d",{willReadFrequently:true}); x.fillStyle="#fff"; x.fillRect(0,0,cw,ch);
-      x.drawImage(im, ox, oy, bw, bh, 0, 0, cw, ch);
-      if (mine){
-        const id = x.getImageData(0,0,cw,ch), dd = id.data;
-        for (let yy=0;yy<ch;yy++) for (let xx=0;xx<cw;xx++){            // onno part er ink muche dao
-          const wx = Math.min(P.sw-1, Math.max(0, Math.floor((ox+xx/s)*P.sc))), wy = Math.min(P.sh-1, Math.max(0, Math.floor((oy+yy/s)*P.sc)));
-          const l = P.lab[wy*P.sw+wx]; if (l && !mine.has(l)){ const o=(yy*cw+xx)*4; dd[o]=dd[o+1]=dd[o+2]=255; }
-        }
-        x.putImageData(id,0,0);
-      }
-      return { dataUrl:c.toDataURL("image/png"), w:cw, h:ch, ox, oy, s };
-    };
-    if (!tileMode){
-      for (const [pi, pt] of P.parts.entries()){
-        const ox = Math.max(0, Math.floor(pt.x0/P.sc)-pad), oy = Math.max(0, Math.floor(pt.y0/P.sc)-pad);
-        const bw = Math.min(it.w, Math.ceil((pt.x1+1)/P.sc)+pad) - ox, bh = Math.min(it.h, Math.ceil((pt.y1+1)/P.sc)+pad) - oy;
-        subs.push({ name:`${it.name} · part ${pi+1}`, svg:"", ...crop(ox, oy, bw, bh, new Set(pt.ids)) });
-      }
-    } else {
-      const cols = opt.grid || (it.w >= it.h*1.6 ? 3 : 2), rows = opt.grid || (it.h >= it.w*1.6 ? 3 : 2);
-      for (let ry=0; ry<rows; ry++) for (let cx=0; cx<cols; cx++){
-        const x0 = Math.round(it.w*cx/cols), x1 = Math.round(it.w*(cx+1)/cols), y0 = Math.round(it.h*ry/rows), y1 = Math.round(it.h*(ry+1)/rows);
-        const sp = { name:`${it.name} · part ${subs.length+1}`, svg:"", clip:true, ...crop(x0, y0, x1-x0, y1-y0, null) };
-        sp.hint = `This image is only one TILE cropped out of a larger icon. Strokes that touch or cross the tile border continue outside the tile: draw them exactly up to the image edge (extend them to the edge) and stop there. Draw nothing outside the image.`;
-        subs.push(sp);
-      }
-    }
-    let nxt = 0, fatal = null;
-    async function runPart(){
-      while (nxt < subs.length && !fatal && !S.stop){
-        const sp = subs[nxt++], lb = `${label} — ${sp.name.split("· ")[1]}/${subs.length}`;
-        sp.t0 = Date.now(); sp.deadline = Math.min(sp.t0 + budgetMs(), it.hard);
-        try { await convertItem(sp, lb); await improveItem(sp, lb, +$("rounds").value || 0, false); }
-        catch(e){ if (e.fatal || S.stop){ fatal = e; return; } throw e; }
-      }
-    }
-    await Promise.all([runPart(), runPart()]);                         // ek icon er 2 ta part ek sathe
-    if (fatal) throw fatal;
-    if (subs.some(sp=>!sp.svg)) throw new Error("Part convert hoy nai.");
-    const ser = new XMLSerializer();
-    const body = subs.map((sp,i) => `${sp.clip ? `<clipPath id="t${i}"><rect width="${sp.w}" height="${sp.h}"/></clipPath>` : ""}<g${sp.clip ? ` clip-path="url(#t${i})"` : ""} transform="translate(${sp.ox} ${sp.oy}) scale(${(1/sp.s).toFixed(5)})">${[...parseSvg(sp.svg).children].map(n=>ser.serializeToString(n)).join("")}</g>`).join("");
-    it.svg = sanitize(`<svg xmlns="http://www.w3.org/2000/svg" width="${it.w}" height="${it.h}" viewBox="0 0 ${it.w} ${it.h}">${body}</svg>`, true, it.w, it.h);
-    it.model = subs[subs.length-1].model; it.strokeW = null; it.parts = subs.length;
-    return true;
-  }
-
-  // Return: "done" | "simplified" | "skipped" | "stopped"
-  async function processItem(it, label, full){
-    it.simplified = false; it.skipReason = "";
-    it.t0 = Date.now(); it.deadline = it.t0 + budgetMs() * (full ? 3 : 1);
-    it.hard = it.t0 + budgetMs()*2.5;                                       // ek icon e max ~2.5x time limit, tar beshi na
-    const mode = $("split").value, rounds = full ? Math.max(+$("rounds").value || 0, 12) : (+$("rounds").value || 0);
-    let usedParts = false;
-    if (!it.svg){
-      let done = false;
-      if (mode !== "off"){
-        try {
-          const P = await partsOf(it);
-          const complex = P.rawN >= 4 || P.lenRel >= 6;                  // jotil icon: onek alada object ba onek line
-          if (mode === "always" || complex){ done = await convertParts(it, label, P); usedParts = done; }
-        } catch(e){ if (e.fatal || S.stop) throw e; done = false; }
-        if (done) it.deadline = Date.now() + budgetMs()*0.6;           // jora dewar por final polish er budget
-      }
-      if (!done){
-        try { await convertItem(it, label + " — convert"); }
-        catch(e){                                                       // AI convert fail (limit/model nai): local trace diye icon ta toiri kore dao
-          if (S.stop || fbMin() == null) throw e;
-          live(label, "AI fail: local trace diye banacchi…");
-          const t = await traceInto(it); it.svg = t.svg; it.score = t.sc; it.model = "local-trace"; it.strokeW = t.sw;
-          return "done";
-        }
-      }
-    }
-    await improveItem(it, label, rounds, false);
-    if (S.stop) return "stopped";
-    // 90% er niche kokhono chhere dei na: part-wise → chhoto tile (3x3) → aro round, best ta rakhe
-    const MIN = 0.9;
-    const attempt = async (name, fn, budget) => {
-      if (S.stop || it.score == null || it.score >= MIN || Date.now() > it.hard - 15000) return;       // icon protit hard time cap
-      const keep = { svg: it.svg, score: it.score, model: it.model, strokeW: it.strokeW };
-      try {
-        it.deadline = Math.min(Date.now() + budgetMs()*budget, it.hard);
-        if (await fn() === false) return;                                   // ei method ei icon e khate na
-        await improveItem(it, label + " (" + name + ")", Math.max(rounds, 8), false);
-      }
-      catch(e){ if (e.fatal) throw e; }
-      if (!(it.score != null && it.score > keep.score)){ it.svg = keep.svg; it.score = keep.score; it.model = keep.model; it.strokeW = keep.strokeW; }
-    };
-    if (mode !== "off"){
-      if (!usedParts) await attempt("part-wise retry", () => convertParts(it, label + " (part-wise retry)"), 1);
-    }
-    await attempt("aro round", async () => true, 1);
-    if (S.stop) return "stopped";
-    if (fbMin() != null && (it.score == null || it.score < fbMin())){
-      try {
-        live(label, "AI 90% e pouchay nai: local trace try hocche…");
-        const t = await traceInto(it);
-        if (it.score == null || t.sc > it.score){ it.svg = t.svg; it.score = t.sc; it.model = "local-trace"; it.strokeW = t.sw; }
-      } catch(e){ if (it.svg == null || it.svg === "") throw e; }
-    }
-    return "done";
-  }
-
-  function refreshIfCurrent(it){
-    if (cur() === it) { $("code").value = it.svg ? pretty(it.svg) : ""; render(); }
-  }
-  function progress(done, total){
-    $("bar").classList.toggle("hidden", !total);
-    $("barIn").style.width = total ? Math.round(done/total*100)+"%" : "0";
-  }
-
-  async function runQueue(list, full){
-    S.running = true; S.stop = false; updateButtons();
-    let ok = 0, bad = 0, skipped = 0, simp = 0, fatal = null, finished = 0, next = 0;
-    const T0 = Date.now();
-    S.active.clear(); S.live.clear(); startTimer();
-    const total = list.length, par = Math.max(1, Math.min(6, +$("par").value || 1));
-    progress(0, total);
-    // worker pool: par ta image ek sathe, ekta shesh hole porer ta shuru
-    async function worker(w){
-      await sleep(w*400);                                           // sob ek sathe API te na jay
-      while (!S.stop){
-        const n = next++; if (n >= total) break;
-        const it = list[n], label = `[${n+1}/${total}] ${it.name}`;
-        it.state = "running"; it.error = ""; renderList(); S.active.add(it);
-        try {
-          const out = await processItem(it, label, full);
-          if (out === "stopped"){ it.state = it.svg ? "done" : "pending"; S.active.delete(it); S.live.delete(label); break; }
-          if (out === "skipped"){ it.state = "skipped"; it.error = it.skipReason || ""; skipped++; }
-          else { it.state = "done"; ok++; if (out === "simplified") simp++; }
-        } catch(e){
-          if (e.fatal){ fatal = e; S.stop = true; it.state = it.svg ? "done" : "error"; it.error = `${it.name}: ${e.message}`; bad++; }
-          else if (S.stop){ it.state = it.svg ? "done" : "pending"; S.active.delete(it); S.live.delete(label); break; }
-          else { it.state = it.svg ? "done" : "error"; it.error = `${it.name}: ${e.message}`; bad++; }
-        }
-        it.secs = (Date.now() - (it.t0 || Date.now())) / 1000;      // ei icon convert hote koto somoy lagse
-        S.active.delete(it); S.live.delete(label);
-        finished++; renderList(); refreshIfCurrent(it); progress(finished, total); updateButtons();
-      }
-    }
-    await Promise.all(Array.from({ length: Math.min(par, total) }, (_, w) => worker(w)));
-    S.running = false; stopTimer(); S.active.clear(); S.live.clear();
-    S.items.forEach(x=>{ if (x.state==="running") x.state = x.svg ? "done" : "pending"; });
-    renderList(); updateButtons();
-    const below = list.filter(x => x.svg && x.score != null && x.score < thr()).length;
-    if (fatal) status(fatal.message, "err");
-    else if (S.stop) status(`Stopped. ${ok} ta process hoyeche.`, "");
-    else if (skipped || simp) status(`${ok} ta done${simp ? ` (${simp} ta jotil icon simplify kore)` : ""}, ${skipped} ta skip${bad ? `, ${bad} ta error` : ""}.\n` + (skipped ? `Skip hoyeche (khub jotil): ${list.filter(x=>x.state==="skipped").map(x=>x.name).join(", ")}\n` : "") + `Skip kora gulo ZIP e jabe na. Click korle karon dekhbe.`, skipped ? "err" : "ok")
-    else if (bad) status(`${ok} ta done, ${bad} ta fail. Abar "Convert / improve remaining" chapo.\n(Fail item e click korle error dekhbe.)`, "err");
-    else if (below) status(`${ok} ta process hoyeche. ${below} ta ekhono target (${$("target").value}%) er niche. Max round shesh ba kono model ar improve korte pare nai.\nAbar "Convert / improve remaining" chaple ora-r opor aro round chalbe.`, "");
-    else status(`Sob ${ok} ta image target match e pouchese ✓. "Download all (ZIP)" chapo.`, "ok");
-    const timed = list.filter(x => x.secs != null);
-    if (timed.length){
-      const avg = timed.reduce((a,x)=>a+x.secs,0) / timed.length;
-      $("status").textContent += `\n⏱ Total ${dur((Date.now()-T0)/1000)} (${timed.length} ta icon, gore ${dur(avg)} / icon)\n` +
-        timed.slice(0,12).map(x => `${x.name}: ${dur(x.secs)}`).join("  ·  ") + (timed.length > 12 ? "  ..." : "");
-    }
-  }
-
-  $("go").onclick = () => runQueue(S.items.filter(needsWork));
-  $("goOne").onclick = () => { const it = cur(); if (!it) return; it.svg = ""; it.score = null; it.state = "pending"; runQueue([it]); };
-  $("stop").onclick = () => { S.stop = true; status("Stop hocche..."); };
-  $("refine").onclick = async () => {
-    const it = cur(); if (!it || !it.svg) return;
-    S.running = true; S.stop = false; updateButtons(); it.state = "running"; renderList();
-    it.t0 = Date.now(); it.deadline = it.t0 + budgetMs(); S.active.clear(); S.active.add(it); S.live.clear(); startTimer();
-    try {
-      const imp = await improveItem(it, it.name, +$("rounds").value || 0, true); it.state = "done";
-      status(imp ? `Refined ✓ match ${Math.round(it.score*100)}% (model: ${showModel(it.model)}).` : `Notun result bhalo hoy nai, match ${Math.round(it.score*100)}% e-i ache.`, "ok");
-    } catch(e){ it.state = "done"; status(e.message, "err"); }
-    it.secs = (Date.now() - it.t0) / 1000;
-    S.running = false; stopTimer(); S.active.clear(); S.live.clear(); it.deadline = 0; renderList(); refreshIfCurrent(it); updateButtons();
-  };
-
-  /* ---------- SVG processing ---------- */
-  function parseSvg(text){
-    const doc = new DOMParser().parseFromString(text, "image/svg+xml");
-    if (doc.querySelector("parsererror")) throw new Error("SVG code invalid (XML error).");
-    return doc.documentElement;
-  }
-  function sanitize(text, applyStyle, w, h){
-    const svg = parseSvg(text);
-    svg.querySelectorAll("script,image,foreignObject,style").forEach(n=>n.remove());   // <style> inline SVG te page er style bigaite pare
-    svg.querySelectorAll("*").forEach(n=>[...n.attributes].forEach(a=>{ if(/^on/i.test(a.name)) n.removeAttribute(a.name); }));
-    if (!svg.getAttribute("xmlns")) svg.setAttribute("xmlns","http://www.w3.org/2000/svg");
-    if (!svg.getAttribute("viewBox")) svg.setAttribute("viewBox",`0 0 ${w} ${h}`);
-    svg.setAttribute("width", w); svg.setAttribute("height", h);
-    if (applyStyle) {
-      const sw = $("sw").value.trim(), keep = $("keepFills").checked, force = $("forceColor").checked, col = $("sc").value;
-      svg.querySelectorAll(SHAPES).forEach(el=>{
-        if (!keep) el.setAttribute("fill","none");
-        if (!el.getAttribute("stroke") || force) el.setAttribute("stroke", force? col : "#111111");
-        if (sw) el.setAttribute("stroke-width", sw);
-        if (!el.getAttribute("stroke-linecap")) el.setAttribute("stroke-linecap","round");
-        if (!el.getAttribute("stroke-linejoin")) el.setAttribute("stroke-linejoin","round");
-      });
-    }
-    return new XMLSerializer().serializeToString(svg);
-  }
-  function pretty(s){ return s.replace(/></g,">\n<"); }
-
-  $("applyStyle").onclick = () => {
-    const it = cur(); if (!it || !$("code").value.trim()) return;
-    try { it.svg = sanitize($("code").value, true, it.w, it.h); $("code").value = pretty(it.svg); render(); status("Style applied.","ok"); }
-    catch(e){ status(e.message,"err"); }
-  };
-  $("applyAll").onclick = () => {
-    let n=0;
-    S.items.forEach(it => { if (it.svg) { try { it.svg = sanitize(it.svg, true, it.w, it.h); n++; } catch(e){} } });
-    const it = cur(); if (it) { $("code").value = it.svg ? pretty(it.svg) : ""; render(); }
-    status(`Style ${n} ta SVG te apply hoyeche.`, "ok");
-  };
-
-  let t;
-  $("code").addEventListener("input", () => {
-    clearTimeout(t);
-    t = setTimeout(() => {
-      const it = cur(); if (!it) return;
-      try { it.svg = sanitize($("code").value, false, it.w, it.h); if (it.svg) it.state="done"; it.score = null; renderList(); updateButtons(); render(); }
-      catch(e){ status(e.message,"err"); }
-    }, 300);
-  });
-
-  function rasterize(svgText, w, h){
-    return new Promise((res, rej) => {
-      const url = URL.createObjectURL(new Blob([svgText], {type:"image/svg+xml"}));
-      const im = new Image();
-      im.onload = () => {
-        const c=document.createElement("canvas"); c.width=w; c.height=h;
-        const x=c.getContext("2d"); x.fillStyle="#fff"; x.fillRect(0,0,w,h); x.drawImage(im,0,0,w,h);
-        URL.revokeObjectURL(url); res(c.toDataURL("image/png"));
-      };
-      im.onerror = () => { URL.revokeObjectURL(url); rej(new Error("SVG render hoy nai.")); };
-      im.src = url;
-    });
-  }
-
-  /* ---------- preview ---------- */
-  document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => {
-    document.querySelectorAll("#tabs button").forEach(x=>x.classList.remove("on"));
-    b.classList.add("on"); S.mode = b.dataset.m; render();
-  });
-  ["slider","ovOp","ovRed"].forEach(id => $(id).addEventListener("input", () => updateLive()));
-
-  function stage(it){
-    const d = document.createElement("div"); d.className="stage";
-    d.style.aspectRatio = `${it.w} / ${it.h}`;
-    if (it.h > it.w) d.style.maxWidth = (560 * it.w / it.h) + "px";
-    return d;
-  }
-  const beforeEl = it => { const i=new Image(); i.src=it.dataUrl; return i; };
-  const afterEl = it => { const b=document.createElement("div"); b.className="svgbox"; b.innerHTML=it.svg; return b; };
-  const tag = (txt, side) => { const t=document.createElement("span"); t.className="tag"; t.textContent=txt; t.style[side]="8px"; return t; };
-
-  function render(){
-    const it = cur();
-    const wrap = $("stagewrap"); wrap.innerHTML="";
-    $("sliderCtl").classList.add("hidden"); $("overlayCtl").classList.add("hidden");
-    if (!it) { wrap.innerHTML='<div class="empty">Image upload koro, tarpor <b>Convert all</b> chapo.</div>'; $("stats").innerHTML=""; return; }
-
-    if (!it.svg) { const s=stage(it); s.appendChild(beforeEl(it)); s.appendChild(tag("Before (convert hoy nai)","left")); wrap.appendChild(s); $("stats").innerHTML=""; return; }
-
-    if (S.mode==="diff"){
-      const s=stage(it); s.innerHTML='<div class="empty">Diff map toiri hocche...</div>'; wrap.appendChild(s); stats(it);
-      analyze(it, it.svg).then(a => { if (S.mode!=="diff" || cur()!==it) return; s.innerHTML=""; const im=document.createElement("img"); im.src=diffImage(a,it); im.style.cssText="width:100%;height:100%;object-fit:contain;display:block;background:#fff"; s.appendChild(im); s.appendChild(tag(`Diff · match ${Math.round(a.f1*100)}% · RED = missing/wrong, BLUE = extra`,"left")); }).catch(()=>{});
-      return;
-    }
-    if (S.mode==="side"){
-      const g=document.createElement("div"); g.className="side";
-      const a=stage(it); a.appendChild(beforeEl(it)); a.appendChild(tag("Before","left"));
-      const b=stage(it); b.appendChild(afterEl(it)); b.appendChild(tag("After (SVG)","left"));
-      g.append(a,b); wrap.appendChild(g);
-    } else {
-      const s=stage(it); s.id="live";
-      s.appendChild(beforeEl(it)); const af=afterEl(it); af.id="afterBox"; s.appendChild(af);
-      if (S.mode==="slider"){
-        af.style.background="#fff";
-        const dv=document.createElement("div"); dv.className="divider"; dv.id="dv"; s.appendChild(dv);
-        s.appendChild(tag("Before","left")); s.appendChild(tag("After (SVG)","right"));
-        $("sliderCtl").classList.remove("hidden");
-        let drag=false; const mv=e=>{ const r=s.getBoundingClientRect(); const p=(e.clientX-r.left)/r.width*100; $("slider").value=Math.max(0,Math.min(100,p)); updateLive(); };
-        s.style.touchAction = "none";
-        s.addEventListener("pointerdown",e=>{drag=true; try{s.setPointerCapture(e.pointerId);}catch(_){} mv(e)});
-        s.addEventListener("pointermove",e=>{ if(drag) mv(e); });
-        s.addEventListener("pointerup",()=>{drag=false});
-        s.addEventListener("pointercancel",()=>{drag=false});
-      } else {
-        $("overlayCtl").classList.remove("hidden");
-      }
-      wrap.appendChild(s);
-    }
-    updateLive(); stats(it);
-  }
-
-  function updateLive(){
-    const s=$("live"); if(!s) return;
-    const af=$("afterBox");
-    if (S.mode==="slider"){
-      const v=+$("slider").value; af.style.clipPath=`inset(0 0 0 ${v}%)`; $("dv").style.left=v+"%";
-    } else if (S.mode==="overlay"){
-      af.style.opacity=$("ovOp").value/100; af.style.background="transparent"; af.style.clipPath="none";
-      s.classList.toggle("overlay-red",$("ovRed").checked);
-    }
-  }
-
-  function stats(it){
+function rank(id){
+  const v=parseFloat((id.match(/gemini-(\d+(\.\d+)?)/)||[0,0])[1]);
+  let s=v*10+(/pro|argon/.test(id)?8:0)-(/lite/.test(id)?15:0)-(/preview|exp/.test(id)?1:0);
+  if(/latest/.test(id))s=25;
+  return s;
+}
+async function loadModels(){
+  const keys=getKeys();if(!keys.length){log('Age ekta API key din.');return false}
+  const found=new Map();deadKeys.clear();noModel.clear();for(const k in cooling)delete cooling[k];
+  for(const k of keys){
     try{
-      const svg=parseSvg(it.svg), c=sel=>svg.querySelectorAll(sel).length;
-      const nodes=[...svg.querySelectorAll("path")].reduce((n,p)=>n+((p.getAttribute("d")||"").match(/[a-df-z]/gi)||[]).length,0);
-      $("stats").innerHTML=`<span class="pill">Paths <b>${c("path")}</b></span><span class="pill">Other shapes <b>${c("line,circle,ellipse,rect,polyline,polygon")}</b></span><span class="pill">Path commands <b>${nodes}</b></span><span class="pill">Size <b>${it.w}×${it.h}</b></span>${it.score!=null?`<span class="pill">Match <b>${Math.round(it.score*100)}%</b></span>`:""}${it.model?`<span class="pill">Model <b>${esc(showModel(it.model))}</b></span>`:""}${it.strokeW?`<span class="pill">Stroke <b>${it.strokeW}px</b></span>`:""}${it.simplified?`<span class="pill">Simplified <b>level ${it.simplified}</b></span>`:""}${it.secs!=null?`<span class="pill">Time <b>${dur(it.secs)}</b></span>`:""}<span class="pill"><b>Editable vector strokes</b> · no raster</span>`;
-    }catch(e){}
+      let token='';
+      do{
+        const r=await fetch(`${API}/models?pageSize=1000${token?'&pageToken='+token:''}`,{headers:{'x-goog-api-key':k}});
+        const j=await r.json();if(!r.ok)throw new Error(j.error?.message||r.status);
+        for(const m of j.models||[]){
+          const id=m.name.replace('models/','');
+          if(!id.startsWith('gemini')||!(m.supportedGenerationMethods||[]).includes('generateContent'))continue;
+          if(/tts|image|banana|live|audio|transcribe|embedding|robotics|omni|computer/.test(id))continue;
+          if(!found.has(id))found.set(id,new Set());found.get(id).add(k);
+        }
+        token=j.nextPageToken||'';
+      }while(token);
+      log(keyName(k)+' ok');
+    }catch(e){log(keyName(k)+' error: '+e.message)}
   }
+  models=[...found.keys()].sort((a,b)=>rank(b)-rank(a)).map(id=>({id,keys:found.get(id),on:true}));
+  renderModels();log(models.length+' ta model pawa gelo');
+  return models.length>0;
+}
+function renderModels(){
+  const box=$('models');box.innerHTML=models.length?'':'<span class="mute">Kono model pawa jayni.</span>';
+  models.forEach(m=>{
+    const l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.checked=m.on;c.onchange=()=>m.on=c.checked;
+    l.append(c,' '+m.id);box.append(l);
+  });
+}
 
-  /* ---------- export ---------- */
-  function download(blob,name){ const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000); }
-  const svgFile = it => '<?xml version="1.0" encoding="UTF-8"?>\n'+pretty(it.svg);
-
-  $("dl").onclick = () => { const it=cur(); if(!it||!it.svg) return status("Age SVG generate koro.","err");
-    download(new Blob([svgFile(it)],{type:"image/svg+xml"}), it.name+".svg"); };
-  $("copy").onclick = async () => { if(!$("code").value) return; await navigator.clipboard.writeText($("code").value); status("Code copied.","ok"); };
-  $("dlPng").onclick = async () => { const it=cur(); if(!it||!it.svg) return;
-    const d=await rasterize(it.svg,it.w,it.h); const b=await (await fetch(d)).blob(); download(b,it.name+".png"); };
-
-  // minimal ZIP writer (store, no compression) — library lage na
-  function crc32(buf){
-    let crc = 0xFFFFFFFF;
-    for (let i=0;i<buf.length;i++){ crc ^= buf[i]; for (let k=0;k<8;k++) crc = (crc>>>1) ^ (0xEDB88320 & -(crc&1)); }
-    return (~crc)>>>0;
-  }
-  function makeZip(files){
-    const enc = new TextEncoder(), chunks=[], central=[]; let offset=0;
-    const u16=n=>[n&255,(n>>8)&255], u32=n=>[n&255,(n>>8)&255,(n>>16)&255,(n>>>24)&255];
-    for (const f of files){
-      const name=enc.encode(f.name), data=f.data, crc=crc32(data);
-      const local=new Uint8Array([0x50,0x4b,3,4,...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(data.length),...u32(data.length),...u16(name.length),...u16(0)]);
-      chunks.push(local,name,data);
-      central.push(new Uint8Array([0x50,0x4b,1,2,...u16(20),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(data.length),...u32(data.length),...u16(name.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(offset)]), name);
-      offset += local.length + name.length + data.length;
+/* ---------- Gemini call with key rotation ---------- */
+async function callModel(model,parts){
+  const keys=getKeys();if(!keys.length)throw new Error('no key');
+  const start=rr++;let last='sob key limit-e ache';let serverErr=0;
+  for(let i=0;i<keys.length;i++){
+    const k=keys[(start+i)%keys.length],id=k+'|'+model.id;
+    if(deadKeys.has(k)||noModel.has(id)||cooling[id]>Date.now()||(model.keys.size&&!model.keys.has(k)))continue;
+    let r,j;
+    const timer=new AbortController(),stopper=()=>timer.abort();
+    abort.signal.addEventListener('abort',stopper);
+    const to=setTimeout(stopper,150000);
+    try{
+      r=await fetch(`${API}/models/${model.id}:generateContent`,{method:'POST',signal:timer.signal,
+        headers:{'Content-Type':'application/json','x-goog-api-key':k},
+        body:JSON.stringify({contents:[{role:'user',parts}]})});
+      j=await r.json().catch(()=>({}));
+    }catch(e){
+      if(abort.signal.aborted)throw new Error('stopped');
+      last='network/timeout';continue;
+    }finally{clearTimeout(to);abort.signal.removeEventListener('abort',stopper)}
+    if(r.ok){
+      const text=(j.candidates?.[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('');
+      if(!text.includes('<svg'))throw new Error('SVG pawa jayni ('+(j.candidates?.[0]?.finishReason||'empty')+')');
+      return{text,key:k};
     }
-    const cdSize = central.reduce((n,c)=>n+c.length,0), cnt = files.length;
-    const end = new Uint8Array([0x50,0x4b,5,6,...u16(0),...u16(0),...u16(cnt),...u16(cnt),...u32(cdSize),...u32(offset),...u16(0)]);
-    return new Blob([...chunks,...central,end],{type:"application/zip"});
+    const msg=j.error?.message||'HTTP '+r.status;last=msg;
+    if(/API key not valid|API_KEY_INVALID|API key expired/i.test(JSON.stringify(j))||r.status===401){deadKeys.add(k);log(keyName(k)+' invalid, bad deya holo')}
+    else if(r.status===429){
+      const d=parseFloat((JSON.stringify(j).match(/"retryDelay":\s*"([\d.]+)s/)||[0,60])[1]);
+      cooling[id]=Date.now()+d*1000;log(`${keyName(k)} limit (${model.id}), porer key`);
+    }else if(r.status===403||r.status===404){noModel.add(id);log(`${model.id} ${keyName(k)}-te available na`)}
+    else if(r.status>=500){log(`${model.id}: server busy (${r.status})`);if(++serverErr>=2)break}
+    else throw new Error(msg);
   }
-  $("dlAll").onclick = () => {
-    const done = S.items.filter(x=>x.svg && x.state!=="skipped");
-    if (!done.length) return status("Kono SVG nai.","err");
-    const used = new Set(), enc = new TextEncoder();
-    const files = done.map(it => {
-      let base = it.name.replace(/[\\/:*?"<>|]/g,"_"), n=base, k=1;
-      while (used.has(n)) n = `${base}-${++k}`;
-      used.add(n);
-      return { name:n+".svg", data: enc.encode(svgFile(it)) };
-    });
-    download(makeZip(files), "icons-svg.zip");
-    status(`${files.length} ta SVG ZIP e download hoyeche.`, "ok");
-  };
+  throw new Error(last.slice(0,160));
+}
 
-  renderKeys(); renderBackups();
-  updateButtons();
-  if (S.keys.length) loadModels();
-})();
+/* ---------- image analysis ---------- */
+const loadImg=src=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('image load hoyni'));i.src=src});
+const canvas=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+
+async function analyze(name,url){
+  const img=await loadImg(url);
+  const iw=img.naturalWidth||512,ih=img.naturalHeight||512,s=512/Math.max(iw,ih);
+  const W=Math.max(1,Math.round(iw*s)),H=Math.max(1,Math.round(ih*s));
+  const c=canvas(W,H),x=c.getContext('2d',{willReadFrequently:true});
+  x.imageSmoothingQuality='high';x.drawImage(img,0,0,W,H);
+  const d=x.getImageData(0,0,W,H).data,N=W*H;
+  let transparent=0;for(let i=0;i<N;i++)if(d[i*4+3]<128)transparent++;
+  const useAlpha=transparent>N*.02;
+  const bg=[0,1,2].map(ch=>{const v=[];for(let i=0;i<W;i++)v.push(d[i*4+ch],d[((H-1)*W+i)*4+ch]);for(let j=0;j<H;j++)v.push(d[j*W*4+ch],d[(j*W+W-1)*4+ch]);v.sort((a,b)=>a-b);return v[v.length>>1]});
+  const diff=new Float32Array(N);let max=0;
+  for(let i=0;i<N;i++){
+    diff[i]=useAlpha?d[i*4+3]:Math.hypot(d[i*4]-bg[0],d[i*4+1]-bg[1],d[i*4+2]-bg[2])*(d[i*4+3]/255);
+    if(diff[i]>max)max=diff[i];
+  }
+  const mask=new Uint8Array(N),th=Math.max(30,max*.5);let n=0,r=0,g=0,b=0;
+  for(let i=0;i<N;i++)if(diff[i]>th){mask[i]=1;n++;r+=d[i*4];g+=d[i*4+1];b+=d[i*4+2]}
+  if(!n)throw new Error('image-e kono line pawa jayni');
+  const color='#'+[r,g,b].map(v=>Math.round(v/n).toString(16).padStart(2,'0')).join('');
+  const skel=thin(mask,W,H),dist=distance(mask,W,H),widths=[];
+  for(let i=0;i<N;i++)if(skel[i])widths.push(dist[i]*2-1);
+  widths.sort((a,b)=>a-b);
+  const width=Math.max(1,Math.round((widths[widths.length>>1]||4)*2)/2);
+  /* what the models see: dark lines on white, so light or transparent icons stay visible */
+  const mc=canvas(W,H),mx=mc.getContext('2d'),md=mx.createImageData(W,H);
+  for(let i=0;i<N;i++){const v=255-Math.round(Math.min(1,diff[i]/(max||1))*255);md.data.set([v,v,v,255],i*4)}
+  mx.putImageData(md,0,0);
+  return{name,url,W,H,mask,skel,color,width,png:mc.toDataURL('image/png'),
+    cands:[],pick:-1,paths:null,sw:width,stroke:color,cap:'round',history:[],status:'ready'};
+}
+function distance(m,W,H){
+  const D=new Float32Array(W*H);for(let i=0;i<D.length;i++)D[i]=m[i]?1e9:0;
+  const at=(x,y)=>x<0||y<0||x>=W||y>=H?0:D[y*W+x];
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;if(D[i])D[i]=Math.min(D[i],at(x-1,y)+1,at(x,y-1)+1,at(x-1,y-1)+1.414,at(x+1,y-1)+1.414)}
+  for(let y=H-1;y>=0;y--)for(let x=W-1;x>=0;x--){const i=y*W+x;if(D[i])D[i]=Math.min(D[i],at(x+1,y)+1,at(x,y+1)+1,at(x+1,y+1)+1.414,at(x-1,y+1)+1.414)}
+  return D;
+}
+/* Zhang-Suen skeletonisation */
+function thin(mask,W,H){
+  const w=W+2,a=new Uint8Array(w*(H+2));
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++)a[(y+1)*w+x+1]=mask[y*W+x];
+  let live=[];for(let i=0;i<a.length;i++)if(a[i])live.push(i);
+  const off=[-w,-w+1,1,w+1,w,w-1,-1,-w-1];let changed=true;
+  while(changed){
+    changed=false;
+    for(let step=0;step<2;step++){
+      const del=[];
+      for(const i of live){
+        if(!a[i])continue;
+        const p=off.map(o=>a[i+o]);let B=0,A=0;
+        for(let k=0;k<8;k++){B+=p[k];if(!p[k]&&p[(k+1)%8])A++}
+        if(B<2||B>6||A!==1)continue;
+        const[p2,,p4,,p6,,p8]=p;
+        if(step===0?(p2&&p4&&p6)||(p4&&p6&&p8):(p2&&p4&&p8)||(p2&&p6&&p8))continue;
+        del.push(i);
+      }
+      for(const i of del)a[i]=0;
+      if(del.length)changed=true;
+    }
+    live=live.filter(i=>a[i]);
+  }
+  const out=new Uint8Array(W*H);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++)out[y*W+x]=a[(y+1)*w+x+1];
+  return out;
+}
+
+/* ---------- local centerline trace ---------- */
+function localTrace(it){
+  const{W,H,skel,width}=it,on=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&skel[y*W+x];
+  const nb=new Map();
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    if(!on(x,y))continue;const l=[];
+    for(const[dx,dy]of[[1,0],[0,1],[-1,0],[0,-1],[1,1],[-1,1],[-1,-1],[1,-1]]){
+      if(!on(x+dx,y+dy))continue;
+      if(dx&&dy&&(on(x+dx,y)||on(x,y+dy)))continue;
+      l.push((y+dy)*W+x+dx);
+    }
+    nb.set(y*W+x,l);
+  }
+  const used=new Set(),ek=(a,b)=>a<b?a+','+b:b+','+a,chains=[];
+  const walk=(s,n)=>{
+    const c=[s,n];used.add(ek(s,n));
+    while(nb.get(n).length===2&&n!==s){
+      const next=nb.get(n).find(m=>!used.has(ek(n,m)));
+      if(next===undefined)break;used.add(ek(n,next));c.push(next);n=next;
+    }
+    chains.push(c);
+  };
+  for(const[p,l]of nb)if(l.length!==2)for(const n of l)if(!used.has(ek(p,n)))walk(p,n);
+  for(const[p,l]of nb)for(const n of l)if(!used.has(ek(p,n)))walk(p,n);
+  const paths=[];
+  for(let c of joinChains(chains,nb,width,W)){
+    let pts=c.map(i=>[i%W+.5,(i/W|0)+.5]);
+    const closed=c[0]===c[c.length-1]&&c.length>3;
+    /* light smoothing to remove pixel stair steps */
+    pts=pts.map((p,i)=>i<2||i>pts.length-3?p:[0,1].map(k=>(pts[i-2][k]+pts[i-1][k]+p[k]+pts[i+1][k]+pts[i+2][k])/5));
+    if(!closed){
+      if(nb.get(c[0]).length===1)pts=extend(pts.reverse(),it).reverse();
+      if(nb.get(c[c.length-1]).length===1)pts=extend(pts,it);
+    }
+    const cmds=shapeChain(pts,width);if(closed)cmds.push(['Z']);
+    paths.push(cmds);
+  }
+  return paths;
+}
+function extend(pts,{mask,W,H,width}){
+  const n=pts.length;if(n<4)return pts;
+  const end=pts[n-1],d=norm(sub(end,pts[Math.max(0,n-1-Math.round(width*.6))])),out=[...pts];
+  const on=p=>p[0]>=0&&p[1]>=0&&p[0]<W&&p[1]<H&&mask[(p[1]|0)*W+(p[0]|0)];
+  for(let t=1;t<=width&&on(add(end,mul(d,t+width/2-.5)));t++)out.push(add(end,mul(d,t)));
+  return out;
+}
+function joinChains(chains,nb,width,W){
+  const deg=i=>nb.get(i).length;
+  let list=chains.filter(c=>{
+    const a=deg(c[0]),b=deg(c[c.length-1]);
+    const spur=(a===1&&b>2)||(b===1&&a>2);
+    return!((spur&&c.length<width*1.2)||(a>2&&b>2&&c.length<3));
+  });
+  const near=(i,j)=>Math.hypot(i%W-j%W,(i/W|0)-(j/W|0))<=3;
+  for(let again=true;again;){
+    again=false;
+    const ends=list.flatMap((c,n)=>c[0]===c[c.length-1]?[]:[[n,0,c[0]],[n,1,c[c.length-1]]]);
+    for(const e of ends){
+      const same=ends.filter(f=>near(e[2],f[2]));
+      let pair=same.length===2?same:null;
+      if(same.length>2){
+        const dir=([n,side])=>{const c=side?[...list[n]].reverse():list[n],at=k=>[c[k]%W,c[k]/W|0],L=c.length-1;
+          return norm(sub(at(Math.min(L,Math.round(width*1.6))),at(Math.min(L>>1,Math.round(width*.5)))))};
+        let best=-.93;
+        for(const a of same)for(const b of same)if(a[0]<b[0]){const v=dot(dir(a),dir(b));if(v<best){best=v;pair=[a,b]}}
+      }
+      if(!pair||pair[0][0]===pair[1][0])continue;
+      const[[i,si],[j,sj]]=pair;
+      const A=si?list[i]:[...list[i]].reverse(),B=sj?[...list[j]].reverse():list[j];
+      const m=A.concat(B.slice(1));
+      if(near(m[0],m[m.length-1]))m.push(m[0]);
+      list=list.filter((_,n)=>n!==i&&n!==j);list.push(m);again=true;break;
+    }
+  }
+  return list;
+}
+/* long straight runs become true lines; what lies between them becomes a sharp corner or a curve */
+function shapeChain(pts,width){
+  const n=pts.length,keep=[0,n-1],eps=Math.max(2,width*.1);
+  const rdp=(i,j)=>{let w=0,k=-1;for(let m=i+1;m<j;m++){const d=lineDist(pts[m],pts[i],pts[j]);if(d>w){w=d;k=m}}
+    if(w>eps){keep.push(k);rdp(i,k);rdp(k,j)}};
+  rdp(0,n-1);keep.sort((a,b)=>a-b);
+  const lines=[],trim=Math.round(width*.35);
+  for(let s=0;s<keep.length-1;s++){
+    let i=keep[s]+trim,j=keep[s+1]-trim;
+    if(j-i<Math.max(16,width*1.7))continue;
+    const q=pts.slice(i,j+1),m=[0,1].map(k=>q.reduce((a,p)=>a+p[k],0)/q.length);
+    let xx=0,xy=0,yy=0;for(const p of q){const[x,y]=sub(p,m);xx+=x*x;xy+=x*y;yy+=y*y}
+    const t=.5*Math.atan2(2*xy,xx-yy);let d=[Math.cos(t),Math.sin(t)];
+    if(dot(d,sub(q[q.length-1],q[0]))<0)d=mul(d,-1);
+    if(q.some(p=>Math.abs(d[0]*(p[1]-m[1])-d[1]*(p[0]-m[0]))>1.2))continue;
+    const on=p=>add(m,mul(d,dot(sub(p,m),d)));
+    lines.push({i,j,d,m,a:on(pts[i]),b:on(pts[j]),on});
+  }
+  if(!lines.length)return fitPath(pts);
+  const first=lines[0],last=lines[lines.length-1],out=[];
+  if(first.i<=width*1.5)out.push(['M',...first.on(pts[0])]);
+  else{out.push(...fitPath(pts.slice(0,first.i+1)));out.push(['L',...first.a])}
+  lines.forEach((l,k)=>{
+    const nx=lines[k+1];
+    if(!nx){out.push(['L',...(n-1-l.j<=width*1.5?l.on(pts[n-1]):l.b)]);return}
+    const cross=l.d[0]*nx.d[1]-l.d[1]*nx.d[0],gap=pts.slice(l.j,nx.i+1);
+    if(Math.abs(cross)>.35){
+      const r=sub(nx.m,l.m),X=add(l.m,mul(l.d,(r[0]*nx.d[1]-r[1]*nx.d[0])/cross));
+      if(Math.min(...gap.map(p=>len(sub(p,X))))<Math.max(3,width*.3)){out.push(['L',...X]);return}
+    }
+    out.push(['L',...l.b]);
+    fit([l.b,...gap.slice(1,-1),nx.a],l.d,mul(nx.d,-1),out,0);
+  });
+  if(n-1-last.j>width*1.5){out.push(...fitPath(pts.slice(last.j)).slice(1))}
+  return out;
+}
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1]],add=(a,b)=>[a[0]+b[0],a[1]+b[1]],mul=(a,s)=>[a[0]*s,a[1]*s],dot=(a,b)=>a[0]*b[0]+a[1]*b[1],len=a=>Math.hypot(a[0],a[1]),norm=a=>mul(a,1/(len(a)||1));
+function lineDist(p,a,b){const d=sub(b,a),L=len(d);return L?Math.abs(d[0]*(p[1]-a[1])-d[1]*(p[0]-a[0]))/L:len(sub(p,a))}
+function fitPath(pts){
+  const k=7,corners=[0],ang=pts.map(()=>0);
+  for(let i=k;i<pts.length-k;i++){
+    const a=norm(sub(pts[i],pts[i-k])),b=norm(sub(pts[i+k],pts[i]));
+    ang[i]=Math.acos(Math.max(-1,Math.min(1,dot(a,b))));
+  }
+  for(let i=k;i<pts.length-k;i++)
+    if(ang[i]>.85&&ang.slice(i-k,i+k+1).every(v=>v<=ang[i])&&i-corners[corners.length-1]>k)corners.push(i);
+  corners.push(pts.length-1);
+  const out=[['M',...pts[0]]];
+  for(let s=0;s<corners.length-1;s++){
+    const seg=pts.slice(corners[s],corners[s+1]+1),n=seg.length;
+    if(n<2)continue;
+    const m=Math.min(5,n-1);
+    fit(seg,norm(sub(seg[m],seg[0])),norm(sub(seg[n-1-m],seg[n-1])),out,0);
+  }
+  return out;
+}
+function fit(p,t1,t2,out,depth){
+  const n=p.length,a=p[0],b=p[n-1];
+  if(n<3||p.every(q=>lineDist(q,a,b)<1.3&&len(sub(a,b))>0)){out.push(['L',...b]);return}
+  const u=[0];for(let i=1;i<n;i++)u.push(u[i-1]+len(sub(p[i],p[i-1])));
+  for(let i=0;i<n;i++)u[i]/=u[n-1];
+  let c00=0,c01=0,c11=0,x0=0,x1=0;
+  for(let i=0;i<n;i++){
+    const t=u[i],s=1-t,A=mul(t1,3*s*s*t),B=mul(t2,3*s*t*t);
+    const r=sub(p[i],add(mul(a,s*s*s+3*s*s*t),mul(b,3*s*t*t+t*t*t)));
+    c00+=dot(A,A);c01+=dot(A,B);c11+=dot(B,B);x0+=dot(A,r);x1+=dot(B,r);
+  }
+  const det=c00*c11-c01*c01,chord=len(sub(a,b));
+  let al=det?(x0*c11-x1*c01)/det:0,ar=det?(c00*x1-c01*x0)/det:0;
+  const L=u.length&&p.reduce((s,q,i)=>i?s+len(sub(q,p[i-1])):0,0);
+  if(al<1e-3||ar<1e-3||al>L||ar>L)al=ar=(chord||L/2)/3;
+  const c1=add(a,mul(t1,al)),c2=add(b,mul(t2,ar));
+  let worst=0,wi=n>>1;
+  for(let i=1;i<n-1;i++){
+    const t=u[i],s=1-t;
+    const q=[0,1].map(k=>s*s*s*a[k]+3*s*s*t*c1[k]+3*s*t*t*c2[k]+t*t*t*b[k]);
+    const e=len(sub(q,p[i]));if(e>worst){worst=e;wi=i}
+  }
+  if((worst<1.8&&chord>0)||n<8||depth>12){out.push(['C',...c1,...c2,...b]);return}
+  const tc=norm(sub(p[Math.max(0,wi-3)],p[Math.min(n-1,wi+3)]));
+  fit(p.slice(0,wi+1),t1,tc,out,depth+1);
+  fit(p.slice(wi),mul(tc,-1),t2,out,depth+1);
+}
+
+/* ---------- SVG parsing: everything becomes absolute M L C Q Z ---------- */
+function parseD(d){
+  const out=[];let i=0,cmd='',x=0,y=0,sx=0,sy=0,pc=null,pq=null;
+  const ws=()=>{while(/[\s,]/.test(d[i]||''))i++};
+  const num=()=>{ws();const m=/^[+-]?(\d*\.\d+|\d+\.?)([eE][+-]?\d+)?/.exec(d.slice(i));if(!m)throw 0;i+=m[0].length;return+m[0]};
+  const flag=()=>{ws();const c=d[i++];if(c!=='0'&&c!=='1')throw 0;return+c};
+  try{
+    for(;;){
+      ws();if(i>=d.length)break;
+      if(/[a-z]/i.test(d[i]))cmd=d[i++];else if(!cmd||/z/i.test(cmd))break;
+      const C=cmd.toUpperCase(),rel=cmd!==C,X=()=>num()+(rel?x:0),Y=()=>num()+(rel?y:0);
+      let nc=null,nq=null;
+      if(C==='M'){const a=X(),b=Y();x=sx=a;y=sy=b;out.push(['M',x,y]);cmd=rel?'l':'L'}
+      else if(C==='L'){const a=X(),b=Y();x=a;y=b;out.push(['L',x,y])}
+      else if(C==='H'){x=X();out.push(['L',x,y])}
+      else if(C==='V'){y=Y();out.push(['L',x,y])}
+      else if(C==='C'||C==='S'){
+        let a,b;if(C==='C'){a=X();b=Y()}else{a=pc?2*x-pc[0]:x;b=pc?2*y-pc[1]:y}
+        const c=X(),e=Y(),f=X(),g=Y();out.push(['C',a,b,c,e,f,g]);nc=[c,e];x=f;y=g}
+      else if(C==='Q'||C==='T'){
+        let a,b;if(C==='Q'){a=X();b=Y()}else{a=pq?2*x-pq[0]:x;b=pq?2*y-pq[1]:y}
+        const c=X(),e=Y();out.push(['Q',a,b,c,e]);nq=[a,b];x=c;y=e}
+      else if(C==='A'){
+        const rx=num(),ry=num(),rot=num(),la=flag(),sw=flag(),a=X(),b=Y();
+        out.push(...arc(x,y,rx,ry,rot,la,sw,a,b));x=a;y=b}
+      else if(C==='Z'){out.push(['Z']);x=sx;y=sy}
+      else break;
+      pc=nc;pq=nq;
+    }
+  }catch{}
+  return out;
+}
+function arc(x1,y1,rx,ry,deg,large,sweep,x2,y2){
+  rx=Math.abs(rx);ry=Math.abs(ry);
+  if(x1===x2&&y1===y2)return[];
+  if(!rx||!ry)return[['L',x2,y2]];
+  const p=deg*Math.PI/180,cp=Math.cos(p),sp=Math.sin(p),dx=(x1-x2)/2,dy=(y1-y2)/2;
+  const u=cp*dx+sp*dy,v=-sp*dx+cp*dy,l=u*u/(rx*rx)+v*v/(ry*ry);
+  if(l>1){rx*=Math.sqrt(l);ry*=Math.sqrt(l)}
+  const den=rx*rx*v*v+ry*ry*u*u;
+  const k=(large===sweep?-1:1)*Math.sqrt(Math.max(0,(rx*rx*ry*ry-den)/den));
+  const a=k*rx*v/ry,b=-k*ry*u/rx,cx=cp*a-sp*b+(x1+x2)/2,cy=sp*a+cp*b+(y1+y2)/2;
+  const t1=Math.atan2((v-b)/ry,(u-a)/rx);let dt=Math.atan2((-v-b)/ry,(-u-a)/rx)-t1;
+  if(sweep&&dt<0)dt+=2*Math.PI;if(!sweep&&dt>0)dt-=2*Math.PI;
+  const n=Math.ceil(Math.abs(dt)/(Math.PI/2)-1e-9)||1,s=dt/n,h=4/3*Math.tan(s/4),out=[];
+  const pt=(c,d)=>[cx+rx*c*cp-ry*d*sp,cy+rx*c*sp+ry*d*cp];
+  for(let i=0;i<n;i++){
+    const A=t1+i*s,B=A+s,ca=Math.cos(A),sa=Math.sin(A),cb=Math.cos(B),sb=Math.sin(B);
+    out.push(['C',...pt(ca-h*sa,sa+h*ca),...pt(cb+h*sb,sb-h*cb),...pt(cb,sb)]);
+  }
+  out[out.length-1].splice(5,2,x2,y2);
+  return out;
+}
+function shapeD(el){
+  const g=(n,d=0)=>parseFloat(el.getAttribute(n))||d,tag=el.localName;
+  const ell=(cx,cy,rx,ry)=>rx>0&&ry>0?`M${cx-rx} ${cy}A${rx} ${ry} 0 1 1 ${cx+rx} ${cy}A${rx} ${ry} 0 1 1 ${cx-rx} ${cy}Z`:'';
+  if(tag==='path')return el.getAttribute('d')||'';
+  if(tag==='line')return`M${g('x1')} ${g('y1')}L${g('x2')} ${g('y2')}`;
+  if(tag==='circle')return ell(g('cx'),g('cy'),g('r'),g('r'));
+  if(tag==='ellipse')return ell(g('cx'),g('cy'),g('rx'),g('ry'));
+  if(tag==='polyline'||tag==='polygon'){
+    const n=(el.getAttribute('points')||'').trim().split(/[\s,]+/).map(Number);
+    if(n.length<4)return'';
+    return'M'+n[0]+' '+n[1]+'L'+n.slice(2).join(' ')+(tag==='polygon'?'Z':'');
+  }
+  if(tag==='rect'){
+    const x=g('x'),y=g('y'),w=g('width'),h=g('height');
+    let rx=g('rx',g('ry')),ry=g('ry',rx);rx=Math.min(rx,w/2);ry=Math.min(ry,h/2);
+    if(!rx)return`M${x} ${y}H${x+w}V${y+h}H${x}Z`;
+    return`M${x+rx} ${y}H${x+w-rx}A${rx} ${ry} 0 0 1 ${x+w} ${y+ry}V${y+h-ry}A${rx} ${ry} 0 0 1 ${x+w-rx} ${y+h}H${x+rx}A${rx} ${ry} 0 0 1 ${x} ${y+h-ry}V${y+ry}A${rx} ${ry} 0 0 1 ${x+rx} ${y}Z`;
+  }
+  return'';
+}
+const mapCmds=(cmds,f)=>cmds.map(c=>{const o=[c[0]];for(let i=1;i<c.length;i+=2)o.push(...f(c[i],c[i+1]));return o});
+/* Only geometry is kept; scripts, styles and fills from model output are dropped. */
+function parseSVG(text,it){
+  const m=text.match(/<svg[\s\S]*<\/svg>/i);if(!m)throw new Error('SVG tag nei');
+  let src=m[0];if(!/xmlns=/.test(src))src=src.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"');
+  const doc=new DOMParser().parseFromString(src,'image/svg+xml'),root=doc.documentElement;
+  if(doc.querySelector('parsererror'))throw new Error('SVG code bhanga');
+  const vb=(root.getAttribute('viewBox')||`0 0 ${it.W} ${it.H}`).trim().split(/[\s,]+/).map(Number);
+  const s=Math.min(it.W/vb[2],it.H/vb[3]);
+  const base=new DOMMatrix().translate((it.W-vb[2]*s)/2,(it.H-vb[3]*s)/2).scale(s).translate(-vb[0],-vb[1]);
+  const paths=[];let width=0;
+  const visit=(el,mat,sw)=>{
+    if(/^(defs|clipPath|mask|marker|symbol|pattern)$/.test(el.localName))return;
+    const t=el.getAttribute('transform');
+    if(t){
+      const h=document.createElementNS('http://www.w3.org/2000/svg','g');h.setAttribute('transform',t);
+      const c=h.transform.baseVal.consolidate();
+      if(c){const q=c.matrix;mat=mat.multiply(new DOMMatrix([q.a,q.b,q.c,q.d,q.e,q.f]))}
+    }
+    sw=parseFloat(el.getAttribute('stroke-width'))||sw;
+    const d=shapeD(el);
+    if(d){
+      const cmds=mapCmds(parseD(d),(x,y)=>{const p=mat.transformPoint({x,y});return[p.x,p.y]});
+      if(cmds.length>1&&cmds[0][0]==='M'){paths.push(cmds);if(sw&&!width)width=sw*Math.hypot(mat.a,mat.b)}
+    }
+    for(const c of el.children)visit(c,mat,sw);
+  };
+  visit(root,base,0);
+  if(!paths.length)throw new Error('kono path nei');
+  return{paths,sw:Math.round((width||it.width)*100)/100};
+}
+
+/* ---------- output ---------- */
+const fmt=v=>+v.toFixed(2);
+const toD=c=>c.map(s=>s[0]+s.slice(1).map(fmt).join(' ')).join('');
+function svgText(it,{paths=it.paths,sw=it.sw,stroke=it.stroke,cap=it.cap,size=0}={}){
+  const k=size?size/Math.max(it.W,it.H):1,w=size||it.W,h=size||it.H;
+  const ox=(w-it.W*k)/2,oy=(h-it.H*k)/2;
+  const body=paths.map(p=>`  <path d="${toD(size?mapCmds(p,(x,y)=>[x*k+ox,y*k+oy]):p)}"/>`).join('\n');
+  return`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" fill="none" stroke="${stroke}" stroke-width="${fmt(sw*k)}" stroke-linecap="${cap}" stroke-linejoin="${cap==='round'?'round':'miter'}">\n${body}\n</svg>`;
+}
+const dataSVG=t=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(t);
+
+/* ---------- scoring ---------- */
+async function render(it,cand,w,h){
+  const img=await loadImg(dataSVG(svgText(it,{paths:cand.paths,sw:cand.sw,stroke:'#000',cap:'round'})));
+  const c=canvas(w,h),x=c.getContext('2d',{willReadFrequently:true});
+  x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(img,0,0,w,h);return c;
+}
+async function score(it,cand){
+  const w=Math.round(it.W/2)||1,h=Math.round(it.H/2)||1;
+  const d=(await render(it,cand,w,h)).getContext('2d').getImageData(0,0,w,h).data;
+  const a=new Uint8Array(w*h),b=new Uint8Array(w*h);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const i=y*w+x;
+    a[i]=it.mask[Math.min(it.H-1,y*2)*it.W+Math.min(it.W-1,x*2)];
+    b[i]=d[i*4]<128?1:0;
+  }
+  const near=(m,x,y)=>{for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const X=x+i,Y=y+j;if(X>=0&&Y>=0&&X<w&&Y<h&&m[Y*w+X])return 1}return 0};
+  let na=0,nb=0,ra=0,pb=0,inter=0,uni=0;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const i=y*w+x;
+    if(a[i]){na++;ra+=near(b,x,y)}if(b[i]){nb++;pb+=near(a,x,y)}
+    if(a[i]&&b[i])inter++;if(a[i]||b[i])uni++;
+  }
+  const R=ra/(na||1),P=pb/(nb||1),F=2*P*R/(P+R||1);
+  return Math.round((F*.5+inter/(uni||1)*.5)*1000)/10;
+}
+
+/* ---------- conversion pipeline ---------- */
+const prompt=it=>`You are a precise vector tracer. Reproduce the attached line icon exactly as stroked SVG centerlines.
+Rules:
+- viewBox="0 0 ${it.W} ${it.H}", using the pixel coordinates of the image.
+- Trace the CENTER of every line. One stroke per visual line, never both outlines of a thick line.
+- Stroke width is about ${it.width}. fill="none" everywhere, round caps and joins.
+- Use only path, line, polyline, polygon, rect, circle, ellipse. No transforms, text, images, styles or gradients.
+- Use real circles, rounded rects and arcs where the icon has them. Keep every detail, gap, proportion and position.
+Reply with the SVG code only.`;
+const part=png=>({inline_data:{mime_type:'image/png',data:png.split(',')[1]}});
+
+async function addCand(it,label,paths,sw,model){
+  const c={label,paths,sw,model};c.score=await score(it,c);
+  it.cands.push(c);
+  /* a Gemini result has cleaner geometry, so local trace must beat it clearly to be auto-picked */
+  const rankOf=x=>x.score-(x.model?0:2.5);
+  const best=it.cands.reduce((b,x,i)=>rankOf(x)>rankOf(it.cands[b])?i:b,0);
+  pick(it,best);
+  return c;
+}
+function pick(it,i){
+  it.pick=i;const c=it.cands[i];
+  it.paths=structuredClone(c.paths);it.sw=c.sw;it.history=[];
+  if(it===sel){selPath=-1;refresh()}
+}
+async function convert(it,useAI){
+  it.cands=[];it.status='working';renderQueue();
+  if(!useAI||$('useLocal').checked){
+    const p=localTrace(it);
+    if(p.length)await addCand(it,'Local trace',p,it.width);
+  }
+  if(useAI){
+    const target=+$('target').value,mode=$('mode').value,want=mode==='fast'?1:mode==='all'?Infinity:Math.max(1,+$('nModels').value);
+    let ok=0,aiBest=null;
+    for(const m of models.filter(m=>m.on)){
+      if(ok>=want||abort.signal.aborted)break;
+      log(`${it.name}: ${m.id} try hocche`);
+      try{
+        const{text,key}=await callModel(m,[{text:prompt(it)},part(it.png)]);
+        const{paths,sw}=parseSVG(text,it);
+        const c=await addCand(it,m.id,paths,sw,m);ok++;
+        if(!aiBest||c.score>aiBest.score)aiBest=c;
+        log(`${it.name}: ${m.id} ${c.score}% (${keyName(key)})`);
+        if(mode!=='all'&&c.score>=target)break;
+      }catch(e){if(abort.signal.aborted)break;log(`${it.name}: ${m.id} fail: ${e.message}`)}
+    }
+    for(let r=1;aiBest&&r<=+$('rounds').value&&aiBest.score<target&&!abort.signal.aborted;r++){
+      log(`${it.name}: auto fix round ${r}`);
+      try{
+        const shot=(await render(it,aiBest,it.W,it.H)).toDataURL('image/png');
+        const{text}=await callModel(aiBest.model,[
+          {text:prompt(it)+'\n\nImage 1 is the target:'},part(it.png),
+          {text:'Image 2 is how your current SVG renders:'},part(shot),
+          {text:'Current SVG:\n'+svgText(it,{paths:aiBest.paths,sw:aiBest.sw,stroke:'#000'})+'\nCompare the two images, fix every difference, and return the full corrected SVG only.'}]);
+        const{paths,sw}=parseSVG(text,it);
+        const c=await addCand(it,aiBest.model.id+' fix '+r,paths,sw,aiBest.model);
+        log(`${it.name}: fix ${r} ${c.score}%`);
+        if(c.score>aiBest.score)aiBest=c;
+      }catch(e){log('fix fail: '+e.message);break}
+    }
+    if(!aiBest)log(it.name+': kono Gemini model theke result ashe ni');
+  }
+  it.status=it.cands.length?'done':'failed';renderQueue();
+}
+async function run(list,useAI){
+  if(busy||!list.length)return;
+  busy=true;abort=new AbortController();setBusy();
+  try{
+    if(useAI&&!models.length&&!await loadModels())return;
+    if(useAI&&!models.some(m=>m.on)){log('Onto ekta model select korun.');return}
+    for(const it of list){
+      if(abort.signal.aborted)break;
+      select(it);
+      try{await convert(it,useAI)}catch(e){it.status='failed';log(it.name+': '+e.message)}
+      renderQueue();
+    }
+    log('Shesh.');
+  }finally{busy=false;setBusy()}
+}
+function setBusy(){for(const id of['runAll','runOne','traceAll'])$(id).disabled=busy;$('stop').disabled=!busy}
+
+/* ---------- UI ---------- */
+async function addFiles(files){
+  for(const f of files){
+    if(!f.type.startsWith('image/'))continue;
+    try{
+      const url=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f)});
+      const it=await analyze(f.name.replace(/\.[^.]+$/,'')||'icon',url);
+      items.push(it);select(it);
+    }catch(e){log(f.name+': '+e.message)}
+  }
+}
+function select(it){sel=it;selPath=-1;renderQueue();refresh()}
+function renderQueue(){
+  $('queue').innerHTML='';
+  items.forEach(it=>{
+    const d=document.createElement('div');d.className='item'+(it===sel?' sel':'');
+    const img=new Image();img.src=it.png;img.alt=it.name;
+    const t=document.createElement('div');t.textContent=it.status==='done'?it.cands[it.pick].score+'% match':it.status;
+    const x=document.createElement('button');x.className='x';x.textContent='×';x.title='Remove';x.disabled=busy;
+    x.onclick=e=>{e.stopPropagation();items.splice(items.indexOf(it),1);if(sel===it)select(items[0]||null);else renderQueue()};
+    d.onclick=()=>select(it);d.append(img,t,x);$('queue').append(d);
+  });
+}
+function box(inner,caption){
+  const f=document.createElement('figure'),b=document.createElement('div');
+  b.className='box'+($('darkBg').checked?' dark':'');b.append(...inner);
+  const c=document.createElement('figcaption');c.textContent=caption;f.append(b,c);return f;
+}
+const imgEl=(src,alt)=>{const i=new Image();i.src=src;i.alt=alt;return i};
+function refresh(){
+  const it=sel,stage=$('stage');
+  $('range').style.display=view==='slider'||view==='overlay'?'block':'none';
+  $('editTools').style.display=view==='edit'?'flex':'none';
+  $('cands').innerHTML='';
+  if(!it){stage.className='stage';stage.innerHTML='<span class="mute">Image add korle ekhane dekha jabe.</span>';$('code').value='';$('score').textContent='';return}
+  it.cands.forEach((c,i)=>{const b=document.createElement('button');b.textContent=`${c.label}: ${c.score}%`;if(i===it.pick)b.className='on';b.onclick=()=>{pick(it,i);renderQueue()};$('cands').append(b)});
+  $('score').textContent=it.cands[it.pick]?`· ${it.cands[it.pick].score}% match`:'';
+  $('sw').value=it.sw;$('color').value=it.stroke;$('cap').value=it.cap;
+  drawStage();updateCode();
+}
+function updateCode(){$('code').value=sel?.paths?svgText(sel,{size:+$('size').value}):''}
+function drawStage(){
+  const it=sel,stage=$('stage');if(!it)return;
+  stage.innerHTML='';stage.className='stage'+(view==='side'?'':' one');
+  const after=()=>it.paths?imgEl(dataSVG(svgText(it)),'SVG preview'):document.createElement('div');
+  if(view==='side')stage.append(box([imgEl(it.url,'Original')],'Before (original)'),box([after()],it.paths?'After (SVG)':'After: ekhono convert hoyni'));
+  else if(view==='edit')stage.append(box([editor(it)],'Node edit'));
+  else{
+    const a=after(),v=+$('range').value;
+    if(view==='overlay'){a.style.opacity=v/100;stage.append(box([imgEl(it.url,'Original'),a],'Slider diye SVG-r opacity bodlan'))}
+    else{const o=imgEl(it.url,'Original');o.style.clipPath=`inset(0 ${100-v}% 0 0)`;a.style.clipPath=`inset(0 0 0 ${v}%)`;stage.append(box([o,a],'Bame before, dane after'))}
+  }
+}
+function snapshot(){sel.history.push(structuredClone(sel.paths));if(sel.history.length>50)sel.history.shift()}
+function editor(it){
+  const NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg');
+  svg.setAttribute('viewBox',`-10 -10 ${it.W+20} ${it.H+20}`);
+  const el=(tag,attr,parent=svg)=>{const e=document.createElementNS(NS,tag);for(const k in attr)e.setAttribute(k,attr[k]);parent.append(e);return e};
+  const drag=(e,pts)=>{
+    e.preventDefault();e.stopPropagation();snapshot();
+    const toLocal=ev=>new DOMPoint(ev.clientX,ev.clientY).matrixTransform(matrix);
+    const matrix=svg.getScreenCTM().inverse(),start=toLocal(e),orig=pts.map(([c,i])=>[c[i],c[i+1]]);
+    const move=ev=>{const p=toLocal(ev);pts.forEach(([c,i],n)=>{c[i]=orig[n][0]+p.x-start.x;c[i+1]=orig[n][1]+p.y-start.y});paint()};
+    const up=()=>{removeEventListener('pointermove',move);removeEventListener('pointerup',up);updateCode()};
+    addEventListener('pointermove',move);addEventListener('pointerup',up);
+  };
+  function paint(){
+    svg.innerHTML='';
+    (it.paths||[]).forEach((p,i)=>{
+      el('path',{d:toD(p),fill:'none',stroke:i===selPath?'#e0561b':it.stroke,'stroke-width':it.sw,'stroke-linecap':it.cap,'stroke-linejoin':'round',opacity:selPath<0||i===selPath?1:.5});
+      el('path',{d:toD(p),class:'hit','stroke-width':Math.max(it.sw,14)}).onpointerdown=()=>{selPath=i;paint()};
+    });
+    const p=it.paths?.[selPath];if(!p)return;
+    let prev=null;
+    p.forEach((c,j)=>{
+      if(c[0]==='Z')return;
+      const n=c.length-2,end=[c[n],c[n+1]];
+      const arm=(a,x,y)=>el('path',{d:`M${a[0]} ${a[1]}L${x} ${y}`,class:'arm'});
+      if(c[0]==='C'){arm(prev,c[1],c[2]);arm(end,c[3],c[4])}
+      if(c[0]==='Q'){arm(prev,c[1],c[2]);arm(end,c[1],c[2])}
+      for(let i=1;i<n;i+=2)el('circle',{cx:c[i],cy:c[i+1],r:5,class:'ctl'}).onpointerdown=e=>drag(e,[[c,i]]);
+      /* dragging an anchor moves its handles with it */
+      const pts=[[c,n]];
+      if(c[0]==='C')pts.push([c,3]);
+      const next=p[j+1];if(next?.[0]==='C')pts.push([next,1]);
+      el('rect',{x:end[0]-6,y:end[1]-6,width:12,height:12,class:'node','stroke-width':2}).onpointerdown=e=>drag(e,pts);
+      prev=end;
+    });
+  }
+  paint();return svg;
+}
+
+/* ---------- export ---------- */
+function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+const crcT=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n>>>0});
+const crc=b=>{let c=~0;for(const v of b)c=crcT[(c^v)&255]^(c>>>8);return~c>>>0};
+function zip(files){
+  const enc=new TextEncoder(),parts=[],central=[];let off=0,csize=0;
+  const head=(n,fields)=>{const b=new Uint8Array(n),d=new DataView(b.buffer);let o=0;for(const[s,v]of fields){s===2?d.setUint16(o,v,true):d.setUint32(o,v,true);o+=s}return b};
+  for(const f of files){
+    const name=enc.encode(f.name),data=enc.encode(f.text),c=crc(data),n=data.length;
+    const l=head(30,[[4,0x04034b50],[2,20],[2,0x800],[2,0],[2,0],[2,33],[4,c],[4,n],[4,n],[2,name.length],[2,0]]);
+    const h=head(46,[[4,0x02014b50],[2,20],[2,20],[2,0x800],[2,0],[2,0],[2,33],[4,c],[4,n],[4,n],[2,name.length],[2,0],[2,0],[2,0],[2,0],[4,0],[4,off]]);
+    parts.push(l,name,data);central.push(h,name);off+=30+name.length+n;csize+=46+name.length;
+  }
+  const end=head(22,[[4,0x06054b50],[2,0],[2,0],[2,files.length],[2,files.length],[4,csize],[4,off],[2,0]]);
+  return new Blob([...parts,...central,end],{type:'application/zip'});
+}
+
+/* ---------- events ---------- */
+$('addKey').onclick=()=>addKeyRow();
+$('remember').onchange=saveKeys;
+$('loadModels').onclick=loadModels;
+$('allM').onclick=()=>{models.forEach(m=>m.on=true);renderModels()};
+$('noneM').onclick=()=>{models.forEach(m=>m.on=false);renderModels()};
+const drop=$('drop');
+drop.onclick=()=>$('file').click();
+drop.onkeydown=e=>{if(e.key==='Enter')$('file').click()};
+$('file').onchange=e=>{addFiles([...e.target.files]);e.target.value=''};
+addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('over')});
+addEventListener('dragleave',()=>drop.classList.remove('over'));
+addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('over');addFiles([...e.dataTransfer.files])});
+addEventListener('paste',e=>addFiles([...e.clipboardData.files]));
+$('runAll').onclick=()=>items.length?run([...items],true):log('Age image add korun.');
+$('runOne').onclick=()=>sel?run([sel],true):log('Age image add korun.');
+$('traceAll').onclick=()=>items.length?run([...items],false):log('Age image add korun.');
+$('stop').onclick=()=>abort?.abort();
+$('views').onclick=e=>{const v=e.target.dataset.v;if(!v)return;view=v;for(const b of $('views').querySelectorAll('button'))b.classList.toggle('on',b===e.target);refresh()};
+$('range').oninput=drawStage;
+$('darkBg').onchange=drawStage;
+const style=()=>{if(!sel)return;sel.sw=+$('sw').value||sel.sw;sel.stroke=$('color').value;sel.cap=$('cap').value;drawStage();updateCode()};
+$('sw').oninput=$('color').oninput=$('cap').onchange=style;
+$('size').onchange=updateCode;
+$('delPath').onclick=()=>{if(sel?.paths?.[selPath]){snapshot();sel.paths.splice(selPath,1);selPath=-1;refresh()}};
+$('undo').onclick=()=>{if(sel?.history.length){sel.paths=sel.history.pop();selPath=-1;refresh()}};
+$('apply').onclick=()=>{
+  if(!sel)return;
+  try{
+    const r=parseSVG($('code').value,sel);if(sel.paths)snapshot();
+    sel.paths=r.paths;sel.sw=r.sw;
+    const col=$('code').value.match(/stroke="(#[0-9a-f]{6})"/i);if(col)sel.stroke=col[1];
+    selPath=-1;refresh();log('Code apply holo');
+  }catch(e){log('Code error: '+e.message)}
+};
+$('copy').onclick=async()=>{
+  if(!$('code').value)return;
+  try{await navigator.clipboard.writeText($('code').value)}catch{$('code').select();document.execCommand('copy')}
+  $('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy SVG',1200);
+};
+$('dl').onclick=()=>{if(sel?.paths)download(new Blob([svgText(sel,{size:+$('size').value})],{type:'image/svg+xml'}),sel.name+'.svg')};
+$('dlAll').onclick=()=>{
+  const seen={},files=items.filter(i=>i.paths).map(i=>{const n=seen[i.name]=(seen[i.name]||0)+1;return{name:i.name+(n>1?'-'+n:'')+'.svg',text:svgText(i,{size:+$('size').value})}});
+  if(files.length)download(zip(files),'icons-svg.zip');
+};
+let saved=[];try{saved=JSON.parse(store.get('gkeys'))||[]}catch{}
+$('remember').checked=saved.length>0;
+(saved.length?saved:['']).forEach(addKeyRow);
 </script>
 </body>
 </html>
