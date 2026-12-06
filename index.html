@@ -24,6 +24,9 @@ textarea{font:12px/1.45 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
 .row{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:7px 0}
 .keyrow{display:flex;gap:6px;margin-bottom:6px;align-items:center}
 .mute{color:var(--mute);font-size:12px}
+.help{margin:14px 14px 0;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.help summary{cursor:pointer;font-weight:600}.help ol{margin:6px 0;padding-left:20px}.help p{margin:0}
+#timer{font-variant-numeric:tabular-nums;font-weight:600;margin:6px 0}
 .models{max-height:170px;overflow:auto;border:1px solid var(--line);border-radius:7px;padding:6px 8px}
 .models label{display:block;font-size:12.5px}
 #drop{border:2px dashed #aab1bd;border-radius:9px;padding:20px;text-align:center;cursor:pointer}
@@ -48,58 +51,67 @@ figure{margin:0;min-width:0}
 </style>
 </head>
 <body>
-<header><h1>Icon → Stroke SVG</h1><span>Line icon din, editable stroke code nin</span></header>
+<header><h1>Icon → Stroke SVG</h1><span>Upload line icons, get editable stroke code</span></header>
+<details class="help" open>
+  <summary>How to use</summary>
+  <ol>
+    <li>Add one or more Gemini API keys, then click <b>Load models</b>.</li>
+    <li>Add your line icons. With <b>Auto convert</b> on, conversion starts by itself and continues one icon after another.</li>
+    <li>Compare before and after. Use <b>Node edit</b> to fix points by hand.</li>
+    <li>Copy the SVG, download it, or download all icons as a ZIP.</li>
+  </ol>
+  <p class="mute">Best results come from a sharp, high-contrast icon on a plain background. The match % is an estimate, so always check the preview. Results are not saved after you close the page.</p>
+</details>
 <main>
 <aside>
   <section>
     <h2>1. Gemini API keys</h2>
     <div id="keys"></div>
-    <div class="row"><button id="addKey">+ Key add</button><button id="loadModels" class="pri">Model load koro</button></div>
-    <label class="mute"><input type="checkbox" id="remember"> Ei browser-e key save rakho</label>
-    <p class="mute">Key shudhu Google-er API-te jay. Free key: aistudio.google.com/apikey</p>
+    <div class="row"><button id="addKey">+ Add key</button><button id="loadModels" class="pri">Load models</button></div>
+    <label class="mute"><input type="checkbox" id="remember"> Remember keys in this browser</label>
+    <p class="mute">Keys are sent only to Google's API. Get a free key at aistudio.google.com/apikey</p>
   </section>
   <section>
     <h2>2. Models</h2>
-    <div class="row"><button id="allM">Sob</button><button id="noneM">Kono-ta na</button></div>
-    <div class="models" id="models"><span class="mute">Age model load korun.</span></div>
-    <div class="row"><label>Mode <select id="mode">
-      <option value="best">Best: koyekta model compare</option>
-      <option value="all">Sob selected model try</option>
-      <option value="fast">Fast: prothom successful</option></select></label></div>
-    <div class="row"><label>Best mode-e koyta model <input type="number" id="nModels" value="3" min="1" max="20" style="width:70px"></label></div>
+    <div class="row"><button id="allM">Select all</button><button id="noneM">Select none</button></div>
+    <div class="models" id="models"><span class="mute">Load models first.</span></div>
     <div class="row"><label>Target match % <input type="number" id="target" value="96" min="50" max="100" style="width:70px"></label></div>
-    <div class="row"><label>Auto fix round <input type="number" id="rounds" value="2" min="0" max="5" style="width:70px"></label></div>
-    <label class="mute"><input type="checkbox" id="useLocal" checked> Local image trace-o compare koro (API lage na)</label>
+    <div class="row"><label>Auto-fix rounds <input type="number" id="rounds" value="2" min="0" max="5" style="width:70px"></label></div>
+    <p class="mute">Each icon gives 2 results: a local trace and one Gemini result. Models are tried one at a time, and the next model is used only if the current one fails or hits its limit.</p>
   </section>
   <section><h2>Log</h2><div id="log"></div></section>
 </aside>
 <div style="min-width:0">
   <section>
     <h2>3. Icon images</h2>
-    <div id="drop" tabindex="0">Image drag kore chharun, click korun, ba paste (Ctrl+V) korun<br><span class="mute">Ek sathe onek image dewa jabe (PNG, JPG, WEBP, SVG)</span></div>
+    <div id="drop" tabindex="0">Drag and drop images, click to browse, or paste (Ctrl+V)<br><span class="mute">You can add many images at once (PNG, JPG, WEBP, SVG)</span></div>
     <input type="file" id="file" accept="image/*" multiple hidden>
+    <div class="row"><label><input type="checkbox" id="auto" checked> Auto convert new images</label>
+      <label>Convert at once <input type="number" id="parallel" value="3" min="1" max="6" style="width:60px"></label>
+      <label><input type="checkbox" id="waitLimit" checked> If all keys hit the limit, wait and retry</label></div>
     <div class="queue" id="queue"></div>
+    <div id="timer" role="status"></div>
     <div class="row">
-      <button class="pri" id="runAll">Sob convert (Gemini)</button>
-      <button id="runOne">Selected convert</button>
-      <button id="traceAll">Shudhu local trace (key chhara)</button>
+      <button class="pri" id="runAll">Convert all (Gemini)</button>
+      <button id="runOne">Convert selected</button>
+      <button id="traceAll">Local trace only (no key)</button>
       <button id="stop" disabled>Stop</button>
     </div>
   </section>
   <section>
     <h2>4. Preview: before / after <span id="score" class="mute"></span></h2>
     <div class="row" id="views">
-      <button data-v="side" class="on">Pashapashi</button><button data-v="slider">Slider</button><button data-v="overlay">Overlay</button><button data-v="edit">Node edit</button>
+      <button data-v="side" class="on">Side by side</button><button data-v="slider">Slider</button><button data-v="overlay">Overlay</button><button data-v="edit">Node edit</button>
       <label class="mute"><input type="checkbox" id="darkBg"> Dark background</label>
     </div>
     <input type="range" id="range" min="0" max="100" value="50" style="width:100%;display:none">
-    <div id="stage" class="stage"><span class="mute">Image add korle ekhane dekha jabe.</span></div>
+    <div id="stage" class="stage"><span class="mute">Add an image to see it here.</span></div>
     <div class="row chips" id="cands"></div>
-    <div class="row" id="editTools" style="display:none"><button id="delPath">Selected line delete</button><span class="mute">Line-e click korun, tarpor node/handle tanun.</span></div>
+    <div class="row" id="editTools" style="display:none"><button id="delPath">Delete selected line</button><span class="mute">Click a line, then drag its points or handles.</span></div>
     <div class="row"><button id="undo">Undo</button></div>
   </section>
   <section>
-    <h2>5. SVG code ar export</h2>
+    <h2>5. SVG code and export</h2>
     <div class="row">
       <label>Stroke width <input type="number" id="sw" step="0.25" min="0.1" style="width:80px"></label>
       <label>Color <input type="color" id="color" value="#000000"></label>
@@ -108,12 +120,13 @@ figure{margin:0;min-width:0}
     </div>
     <textarea id="code" rows="11" spellcheck="false" aria-label="SVG code"></textarea>
     <div class="row">
-      <button id="apply">Code apply koro</button>
+      <button id="apply">Apply code</button>
       <button class="pri" id="copy">Copy SVG</button>
       <button id="dl">Download .svg</button>
-      <button id="dlAll">Sob download (.zip)</button>
+      <button id="dlBoth">Download local + Gemini (.zip)</button>
+      <button id="dlAll">Download all (.zip)</button>
     </div>
-    <span class="mute">Sob line fill="none" + stroke, tai Figma / Illustrator-e path edit kora jay.</span>
+    <span class="mute">Every line is a stroke with fill="none", so paths stay editable in Figma or Illustrator.</span>
   </section>
 </div>
 </main>
@@ -122,6 +135,10 @@ const $=id=>document.getElementById(id);
 const API='https://generativelanguage.googleapis.com/v1beta';
 const items=[];let sel=null,view='side',selPath=-1,busy=false,abort=null,models=[];
 const cooling={},deadKeys=new Set(),noModel=new Set();let rr=0;
+let queue=[],queueAI=false,stats=null,loadedKeys='';
+const MAX_WAITS=5;
+const secs=ms=>{const t=ms/1000;return t<60?t.toFixed(1)+'s':Math.floor(t/60)+'m '+String(Math.floor(t%60)).padStart(2,'0')+'s'};
+const elapsed=it=>it.status==='working'?performance.now()-it.start:it.ms;
 
 function log(m){const d=$('log');d.textContent+=new Date().toLocaleTimeString()+'  '+m+'\n';d.scrollTop=d.scrollHeight}
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
@@ -145,7 +162,7 @@ function rank(id){
   return s;
 }
 async function loadModels(){
-  const keys=getKeys();if(!keys.length){log('Age ekta API key din.');return false}
+  const keys=getKeys();if(!keys.length){log('Add an API key first.');return false}
   const found=new Map();deadKeys.clear();noModel.clear();for(const k in cooling)delete cooling[k];
   for(const k of keys){
     try{
@@ -164,12 +181,14 @@ async function loadModels(){
       log(keyName(k)+' ok');
     }catch(e){log(keyName(k)+' error: '+e.message)}
   }
-  models=[...found.keys()].sort((a,b)=>rank(b)-rank(a)).map(id=>({id,keys:found.get(id),on:true}));
-  renderModels();log(models.length+' ta model pawa gelo');
+  const off=new Set(models.filter(m=>!m.on).map(m=>m.id));
+  models=[...found.keys()].sort((a,b)=>rank(b)-rank(a)).map(id=>({id,keys:found.get(id),on:!off.has(id)}));
+  loadedKeys=keys.join();
+  renderModels();log(models.length+' models found');
   return models.length>0;
 }
 function renderModels(){
-  const box=$('models');box.innerHTML=models.length?'':'<span class="mute">Kono model pawa jayni.</span>';
+  const box=$('models');box.innerHTML=models.length?'':'<span class="mute">No models found.</span>';
   models.forEach(m=>{
     const l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.checked=m.on;c.onchange=()=>m.on=c.checked;
     l.append(c,' '+m.id);box.append(l);
@@ -179,7 +198,7 @@ function renderModels(){
 /* ---------- Gemini call with key rotation ---------- */
 async function callModel(model,parts){
   const keys=getKeys();if(!keys.length)throw new Error('no key');
-  const start=rr++;let last='sob key limit-e ache';let serverErr=0;
+  const start=rr++;let last='all keys are rate limited or unavailable';let serverErr=0;
   for(let i=0;i<keys.length;i++){
     const k=keys[(start+i)%keys.length],id=k+'|'+model.id;
     if(deadKeys.has(k)||noModel.has(id)||cooling[id]>Date.now()||(model.keys.size&&!model.keys.has(k)))continue;
@@ -198,15 +217,15 @@ async function callModel(model,parts){
     }finally{clearTimeout(to);abort.signal.removeEventListener('abort',stopper)}
     if(r.ok){
       const text=(j.candidates?.[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('');
-      if(!text.includes('<svg'))throw new Error('SVG pawa jayni ('+(j.candidates?.[0]?.finishReason||'empty')+')');
+      if(!text.includes('<svg'))throw new Error('No SVG in reply ('+(j.candidates?.[0]?.finishReason||'empty')+')');
       return{text,key:k};
     }
     const msg=j.error?.message||'HTTP '+r.status;last=msg;
-    if(/API key not valid|API_KEY_INVALID|API key expired/i.test(JSON.stringify(j))||r.status===401){deadKeys.add(k);log(keyName(k)+' invalid, bad deya holo')}
+    if(/API key not valid|API_KEY_INVALID|API key expired/i.test(JSON.stringify(j))||r.status===401){deadKeys.add(k);log(keyName(k)+' is invalid, skipping it')}
     else if(r.status===429){
       const d=parseFloat((JSON.stringify(j).match(/"retryDelay":\s*"([\d.]+)s/)||[0,60])[1]);
-      cooling[id]=Date.now()+d*1000;log(`${keyName(k)} limit (${model.id}), porer key`);
-    }else if(r.status===403||r.status===404){noModel.add(id);log(`${model.id} ${keyName(k)}-te available na`)}
+      cooling[id]=Date.now()+d*1000;log(`${keyName(k)} hit its limit (${model.id}), switching`);
+    }else if(r.status===403||r.status===404){noModel.add(id);log(`${model.id} not available for ${keyName(k)}`)}
     else if(r.status>=500){log(`${model.id}: server busy (${r.status})`);if(++serverErr>=2)break}
     else throw new Error(msg);
   }
@@ -214,7 +233,7 @@ async function callModel(model,parts){
 }
 
 /* ---------- image analysis ---------- */
-const loadImg=src=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('image load hoyni'));i.src=src});
+const loadImg=src=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('could not load image'));i.src=src});
 const canvas=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 
 async function analyze(name,url){
@@ -234,7 +253,7 @@ async function analyze(name,url){
   }
   const mask=new Uint8Array(N),th=Math.max(30,max*.5);let n=0,r=0,g=0,b=0;
   for(let i=0;i<N;i++)if(diff[i]>th){mask[i]=1;n++;r+=d[i*4];g+=d[i*4+1];b+=d[i*4+2]}
-  if(!n)throw new Error('image-e kono line pawa jayni');
+  if(!n)throw new Error('no lines found in this image');
   const color='#'+[r,g,b].map(v=>Math.round(v/n).toString(16).padStart(2,'0')).join('');
   const skel=thin(mask,W,H),dist=distance(mask,W,H),widths=[];
   for(let i=0;i<N;i++)if(skel[i])widths.push(dist[i]*2-1);
@@ -245,7 +264,7 @@ async function analyze(name,url){
   for(let i=0;i<N;i++){const v=255-Math.round(Math.min(1,diff[i]/(max||1))*255);md.data.set([v,v,v,255],i*4)}
   mx.putImageData(md,0,0);
   return{name,url,W,H,mask,skel,color,width,png:mc.toDataURL('image/png'),
-    cands:[],pick:-1,paths:null,sw:width,stroke:color,cap:'round',history:[],status:'ready'};
+    cands:[],pick:-1,ms:0,start:0,note:'',paths:null,sw:width,stroke:color,cap:'round',history:[],status:'ready'};
 }
 function distance(m,W,H){
   const D=new Float32Array(W*H);for(let i=0;i<D.length;i++)D[i]=m[i]?1e9:0;
@@ -284,8 +303,31 @@ function thin(mask,W,H){
 }
 
 /* ---------- local centerline trace ---------- */
+function findDots({mask,skel,W,H,width}){
+  const seen=new Uint8Array(W*H),rest=skel.slice(),dots=[];
+  for(let s=0;s<W*H;s++){
+    if(!mask[s]||seen[s])continue;
+    const blob=[s];seen[s]=1;
+    let x0=W,x1=0,y0=H,y1=0;
+    for(let n=0;n<blob.length;n++){
+      const x=blob[n]%W,y=blob[n]/W|0;
+      x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);
+      for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+        const X=x+dx,Y=y+dy,i=Y*W+X;
+        if(X>=0&&Y>=0&&X<W&&Y<H&&mask[i]&&!seen[i]){seen[i]=1;blob.push(i)}
+      }
+    }
+    const bw=x1-x0+1,bh=y1-y0+1;
+    if(blob.length<6||Math.max(bw,bh)>width*1.6||Math.max(bw,bh)>Math.min(bw,bh)*1.35)continue;
+    for(const i of blob)rest[i]=0;
+    const cx=(x0+x1+1)/2,cy=(y0+y1+1)/2;
+    dots.push([['M',cx,cy],['L',cx+.01,cy]]);
+  }
+  return{dots,rest};
+}
 function localTrace(it){
-  const{W,H,skel,width}=it,on=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&skel[y*W+x];
+  const{dots,rest:skel}=findDots(it);
+  const{W,H,width}=it,on=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&skel[y*W+x];
   const nb=new Map();
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){
     if(!on(x,y))continue;const l=[];
@@ -320,7 +362,7 @@ function localTrace(it){
     const cmds=shapeChain(pts,width);if(closed)cmds.push(['Z']);
     paths.push(cmds);
   }
-  return paths;
+  return paths.concat(dots);
 }
 function extend(pts,{mask,W,H,width}){
   const n=pts.length;if(n<4)return pts;
@@ -519,10 +561,10 @@ function shapeD(el){
 const mapCmds=(cmds,f)=>cmds.map(c=>{const o=[c[0]];for(let i=1;i<c.length;i+=2)o.push(...f(c[i],c[i+1]));return o});
 /* Only geometry is kept; scripts, styles and fills from model output are dropped. */
 function parseSVG(text,it){
-  const m=text.match(/<svg[\s\S]*<\/svg>/i);if(!m)throw new Error('SVG tag nei');
-  let src=m[0];if(!/xmlns=/.test(src))src=src.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"');
+  const m=text.match(/<svg\b[\s\S]*?<\/svg>/gi);if(!m)throw new Error('no SVG tag');
+  let src=m[m.length-1];if(!/xmlns=/.test(src))src=src.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"');
   const doc=new DOMParser().parseFromString(src,'image/svg+xml'),root=doc.documentElement;
-  if(doc.querySelector('parsererror'))throw new Error('SVG code bhanga');
+  if(doc.querySelector('parsererror'))throw new Error('broken SVG code');
   const vb=(root.getAttribute('viewBox')||`0 0 ${it.W} ${it.H}`).trim().split(/[\s,]+/).map(Number);
   const s=Math.min(it.W/vb[2],it.H/vb[3]);
   const base=new DOMMatrix().translate((it.W-vb[2]*s)/2,(it.H-vb[3]*s)/2).scale(s).translate(-vb[0],-vb[1]);
@@ -544,7 +586,7 @@ function parseSVG(text,it){
     for(const c of el.children)visit(c,mat,sw);
   };
   visit(root,base,0);
-  if(!paths.length)throw new Error('kono path nei');
+  if(!paths.length)throw new Error('no paths in SVG');
   return{paths,sw:Math.round((width||it.width)*100)/100};
 }
 
@@ -606,30 +648,56 @@ async function addCand(it,label,paths,sw,model){
   return c;
 }
 function pick(it,i){
+  const old=it.cands[it.pick];
+  if(old&&it.paths){old.paths=it.paths;old.sw=it.sw}
   it.pick=i;const c=it.cands[i];
   it.paths=structuredClone(c.paths);it.sw=c.sw;it.history=[];
   if(it===sel){selPath=-1;refresh()}
 }
+/* earliest time a rate-limited key/model frees up; 0 if something is usable now or nothing ever will be */
+function nextReady(){
+  let min=Infinity;
+  for(const m of models.filter(m=>m.on))for(const k of getKeys()){
+    const id=k+'|'+m.id;
+    if(deadKeys.has(k)||noModel.has(id)||(m.keys.size&&!m.keys.has(k)))continue;
+    if(!(cooling[id]>Date.now()))return 0;
+    min=Math.min(min,cooling[id]);
+  }
+  return min===Infinity?0:min;
+}
+async function waitUntil(it,time){
+  while(Date.now()<time&&!abort.signal.aborted){
+    it.note='waiting '+Math.ceil((time-Date.now())/1000)+'s';
+    await new Promise(r=>setTimeout(r,250));
+  }
+  it.note='';
+}
 async function convert(it,useAI){
-  it.cands=[];it.status='working';renderQueue();
-  if(!useAI||$('useLocal').checked){
+  it.cands=[];it.pick=-1;it.paths=null;it.status='working';it.start=performance.now();it.ms=0;it.limited=false;renderQueue();if(it===sel)refresh();
+  if(true){
     const p=localTrace(it);
     if(p.length)await addCand(it,'Local trace',p,it.width);
   }
   if(useAI){
-    const target=+$('target').value,mode=$('mode').value,want=mode==='fast'?1:mode==='all'?Infinity:Math.max(1,+$('nModels').value);
+    const target=+$('target').value,want=1;
     let ok=0,aiBest=null;
+    for(let waits=0;;waits++){
     for(const m of models.filter(m=>m.on)){
       if(ok>=want||abort.signal.aborted)break;
-      log(`${it.name}: ${m.id} try hocche`);
+      log(`${it.name}: ${m.id} trying`);
       try{
         const{text,key}=await callModel(m,[{text:prompt(it)},part(it.png)]);
         const{paths,sw}=parseSVG(text,it);
         const c=await addCand(it,m.id,paths,sw,m);ok++;
         if(!aiBest||c.score>aiBest.score)aiBest=c;
         log(`${it.name}: ${m.id} ${c.score}% (${keyName(key)})`);
-        if(mode!=='all'&&c.score>=target)break;
       }catch(e){if(abort.signal.aborted)break;log(`${it.name}: ${m.id} fail: ${e.message}`)}
+    }
+      const t=aiBest||abort.signal.aborted?0:nextReady();
+      if(!t)break;
+      if(!$('waitLimit').checked||waits>=MAX_WAITS||t-Date.now()>15*60000){it.limited=true;break}
+      log(`${it.name}: all keys are at their limit, waiting ${Math.ceil((t-Date.now())/1000)}s`);
+      await waitUntil(it,t+500);
     }
     for(let r=1;aiBest&&r<=+$('rounds').value&&aiBest.score<target&&!abort.signal.aborted;r++){
       log(`${it.name}: auto fix round ${r}`);
@@ -640,42 +708,89 @@ async function convert(it,useAI){
           {text:'Image 2 is how your current SVG renders:'},part(shot),
           {text:'Current SVG:\n'+svgText(it,{paths:aiBest.paths,sw:aiBest.sw,stroke:'#000'})+'\nCompare the two images, fix every difference, and return the full corrected SVG only.'}]);
         const{paths,sw}=parseSVG(text,it);
-        const c=await addCand(it,aiBest.model.id+' fix '+r,paths,sw,aiBest.model);
+        const c={label:aiBest.label,paths,sw,model:aiBest.model};c.score=await score(it,c);
         log(`${it.name}: fix ${r} ${c.score}%`);
-        if(c.score>aiBest.score)aiBest=c;
+        if(c.score>aiBest.score){Object.assign(aiBest,{paths,sw,score:c.score});pick(it,it.cands.indexOf(aiBest))}
       }catch(e){log('fix fail: '+e.message);break}
     }
-    if(!aiBest)log(it.name+': kono Gemini model theke result ashe ni');
+    if(!aiBest)log(it.name+': no result from any Gemini model');
   }
-  it.status=it.cands.length?'done':'failed';renderQueue();
+  it.ms=performance.now()-it.start;
+  const gotAI=it.cands.some(c=>c.model);
+  it.status=!it.cands.length?'failed':useAI&&gotAI?'done':'local';
+  log(`${it.name}: finished in ${secs(it.ms)}`);
+  renderQueue();if(it===sel)refresh();
 }
 async function run(list,useAI){
   if(busy||!list.length)return;
-  busy=true;abort=new AbortController();setBusy();
+  busy=true;queue=[...list];queueAI=useAI;abort=new AbortController();setBusy();
+  let paused=false;
   try{
-    if(useAI&&!models.length&&!await loadModels())return;
-    if(useAI&&!models.some(m=>m.on)){log('Onto ekta model select korun.');return}
-    for(const it of list){
-      if(abort.signal.aborted)break;
-      select(it);
-      try{await convert(it,useAI)}catch(e){it.status='failed';log(it.name+': '+e.message)}
-      renderQueue();
-    }
-    log('Shesh.');
-  }finally{busy=false;setBusy()}
+    if(useAI&&!getKeys().length){log('Add an API key first.');return}
+    if(useAI&&(!models.length||loadedKeys!==getKeys().join())&&!await loadModels())return;
+    if(useAI&&!models.some(m=>m.on)){log('Select at least one model.');return}
+    stats={start:performance.now(),done:0,spent:0,end:0};
+    const parallel=Math.max(1,Math.min(6,Math.round(+$('parallel').value)||3));
+    let first=true;
+    /* several workers pull from the same queue, so up to N icons convert at once */
+    const worker=async()=>{
+      while(queue.length&&!abort.signal.aborted&&!paused){
+        const it=queue.shift();
+        if(!items.includes(it))continue;
+        if(first&&view!=='edit'){first=false;select(it)}
+        try{await convert(it,useAI)}catch(e){it.status='failed';it.ms=performance.now()-it.start;log(it.name+': '+e.message)}
+        stats.done++;stats.spent+=it.ms;
+        renderQueue();
+        if(useAI&&getKeys().every(k=>deadKeys.has(k))){if(!paused)log('Paused: no valid API key. Check your keys.');paused=true}
+        else if(it.limited){if(!paused)log('Paused: rate limit reached. Click "Convert all" later to continue.');paused=true}
+      }
+    };
+    await Promise.all(Array.from({length:Math.min(parallel,queue.length)},worker));
+    stats.end=performance.now();
+    log(abort.signal.aborted?'Stopped.':paused?'Queue paused.':'All done.');
+  }finally{
+    busy=false;queue=[];setBusy();renderQueue();tick();
+    /* images added during a local-only run still get their Gemini pass */
+    const fresh=items.filter(i=>i.status==='ready');
+    if(!useAI&&!abort.signal.aborted&&$('auto').checked&&getKeys().length&&fresh.length)run(fresh,true);
+  }
 }
+function tick(){
+  document.querySelectorAll('.item .time').forEach((e,n)=>{const it=items[n];if(it)e.textContent=it.note||(elapsed(it)?secs(elapsed(it)):'')});
+  if(!stats){$('timer').textContent='';return}
+  const work=items.filter(i=>i.status==='working'),cur=work[0];
+  const total=(stats.end||performance.now())-stats.start;
+  const parts=[];
+  if(busy&&cur)parts.push(work.length>1?`Converting ${work.length} icons at once`+(cur.note?' ('+cur.note+')':''):`This icon: ${secs(elapsed(cur))}${cur.note?' ('+cur.note+')':''}`);
+  parts.push(`Done: ${stats.done}${busy?' of '+(stats.done+queue.length+work.length):''}`);
+  if(stats.done){
+    const avg=stats.spent/stats.done;
+    parts.push(`Average: ${secs(avg)} per icon`);
+    const par=Math.max(1,work.length);
+    if(busy&&cur)parts.push(`About ${secs((avg*(queue.length+work.length)-work.reduce((a,i)=>a+elapsed(i),0))/par)} left`);
+  }
+  parts.push(`Total: ${secs(total)}`);
+  $('timer').textContent=parts.join(' · ');
+}
+setInterval(()=>{if(busy)tick()},250);
 function setBusy(){for(const id of['runAll','runOne','traceAll'])$(id).disabled=busy;$('stop').disabled=!busy}
 
 /* ---------- UI ---------- */
 async function addFiles(files){
+  const added=[];
   for(const f of files){
     if(!f.type.startsWith('image/'))continue;
     try{
       const url=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f)});
       const it=await analyze(f.name.replace(/\.[^.]+$/,'')||'icon',url);
-      items.push(it);select(it);
+      items.push(it);added.push(it);
+      if(view!=='edit'||!sel)select(it);else renderQueue();
     }catch(e){log(f.name+': '+e.message)}
   }
+  if(!added.length||!$('auto').checked)return;
+  if(!getKeys().length){log('Add an API key, then click "Convert all".');return}
+  if(!busy)run(added,true);
+  else if(queueAI){queue.push(...added);renderQueue();log(added.length+' image(s) added to the queue')}
 }
 function select(it){sel=it;selPath=-1;renderQueue();refresh()}
 function renderQueue(){
@@ -683,10 +798,12 @@ function renderQueue(){
   items.forEach(it=>{
     const d=document.createElement('div');d.className='item'+(it===sel?' sel':'');
     const img=new Image();img.src=it.png;img.alt=it.name;
-    const t=document.createElement('div');t.textContent=it.status==='done'?it.cands[it.pick].score+'% match':it.status;
+    const t=document.createElement('div');
+    t.textContent=it.status==='done'?it.cands[it.pick].score+'% match':it.status==='local'?'local '+it.cands[it.pick].score+'%':it.status==='ready'&&queue.includes(it)?'queued':it.status;
+    const tm=document.createElement('div');tm.className='time mute';tm.textContent=it.note||(elapsed(it)?secs(elapsed(it)):'');
     const x=document.createElement('button');x.className='x';x.textContent='×';x.title='Remove';x.disabled=busy;
     x.onclick=e=>{e.stopPropagation();items.splice(items.indexOf(it),1);if(sel===it)select(items[0]||null);else renderQueue()};
-    d.onclick=()=>select(it);d.append(img,t,x);$('queue').append(d);
+    d.onclick=()=>select(it);d.append(img,t,tm,x);$('queue').append(d);
   });
 }
 function box(inner,caption){
@@ -700,9 +817,9 @@ function refresh(){
   $('range').style.display=view==='slider'||view==='overlay'?'block':'none';
   $('editTools').style.display=view==='edit'?'flex':'none';
   $('cands').innerHTML='';
-  if(!it){stage.className='stage';stage.innerHTML='<span class="mute">Image add korle ekhane dekha jabe.</span>';$('code').value='';$('score').textContent='';return}
+  if(!it){stage.className='stage';stage.innerHTML='<span class="mute">Add an image to see it here.</span>';$('code').value='';$('score').textContent='';return}
   it.cands.forEach((c,i)=>{const b=document.createElement('button');b.textContent=`${c.label}: ${c.score}%`;if(i===it.pick)b.className='on';b.onclick=()=>{pick(it,i);renderQueue()};$('cands').append(b)});
-  $('score').textContent=it.cands[it.pick]?`· ${it.cands[it.pick].score}% match`:'';
+  $('score').textContent=it.cands[it.pick]?`· ${it.cands[it.pick].score}% match${it.status!=='working'&&it.ms?' · took '+secs(it.ms):''}`:'';
   $('sw').value=it.sw;$('color').value=it.stroke;$('cap').value=it.cap;
   drawStage();updateCode();
 }
@@ -711,12 +828,12 @@ function drawStage(){
   const it=sel,stage=$('stage');if(!it)return;
   stage.innerHTML='';stage.className='stage'+(view==='side'?'':' one');
   const after=()=>it.paths?imgEl(dataSVG(svgText(it)),'SVG preview'):document.createElement('div');
-  if(view==='side')stage.append(box([imgEl(it.url,'Original')],'Before (original)'),box([after()],it.paths?'After (SVG)':'After: ekhono convert hoyni'));
+  if(view==='side')stage.append(box([imgEl(it.url,'Original')],'Before (original)'),box([after()],it.paths?'After (SVG)':'After: not converted yet'));
   else if(view==='edit')stage.append(box([editor(it)],'Node edit'));
   else{
     const a=after(),v=+$('range').value;
-    if(view==='overlay'){a.style.opacity=v/100;stage.append(box([imgEl(it.url,'Original'),a],'Slider diye SVG-r opacity bodlan'))}
-    else{const o=imgEl(it.url,'Original');o.style.clipPath=`inset(0 ${100-v}% 0 0)`;a.style.clipPath=`inset(0 0 0 ${v}%)`;stage.append(box([o,a],'Bame before, dane after'))}
+    if(view==='overlay'){a.style.opacity=v/100;stage.append(box([imgEl(it.url,'Original'),a],'Use the slider to change SVG opacity'))}
+    else{const o=imgEl(it.url,'Original');o.style.clipPath=`inset(0 ${100-v}% 0 0)`;a.style.clipPath=`inset(0 0 0 ${v}%)`;stage.append(box([o,a],'Left: before, right: after'))}
   }
 }
 function snapshot(){sel.history.push(structuredClone(sel.paths));if(sel.history.length>50)sel.history.shift()}
@@ -751,6 +868,11 @@ function editor(it){
       const pts=[[c,n]];
       if(c[0]==='C')pts.push([c,3]);
       const next=p[j+1];if(next?.[0]==='C')pts.push([next,1]);
+      const first=p[0],lastI=p[p.length-1][0]==='Z'?p.length-2:p.length-1,last=p[lastI],m=last.length-2;
+      if(lastI>0&&(j===0||j===lastI)&&Math.hypot(first[1]-last[m],first[2]-last[m+1])<.5){
+        if(j===0){pts.push([last,m]);if(last[0]==='C')pts.push([last,3])}
+        else{pts.push([first,1]);if(p[1][0]==='C')pts.push([p[1],1])}
+      }
       el('rect',{x:end[0]-6,y:end[1]-6,width:12,height:12,class:'node','stroke-width':2}).onpointerdown=e=>drag(e,pts);
       prev=end;
     });
@@ -789,9 +911,15 @@ addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('over')});
 addEventListener('dragleave',()=>drop.classList.remove('over'));
 addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('over');addFiles([...e.dataTransfer.files])});
 addEventListener('paste',e=>addFiles([...e.clipboardData.files]));
-$('runAll').onclick=()=>items.length?run([...items],true):log('Age image add korun.');
-$('runOne').onclick=()=>sel?run([sel],true):log('Age image add korun.');
-$('traceAll').onclick=()=>items.length?run([...items],false):log('Age image add korun.');
+const pending=ai=>items.filter(i=>ai?i.status!=='done':i.status==='ready'||i.status==='failed');
+const runPending=ai=>{
+  if(!items.length)return log('Add an image first.');
+  const list=pending(ai);
+  list.length?run(list,ai):log('Nothing left to convert. Use "Convert selected" to redo one.');
+};
+$('runAll').onclick=()=>runPending(true);
+$('runOne').onclick=()=>sel?run([sel],true):log('Add an image first.');
+$('traceAll').onclick=()=>runPending(false);
 $('stop').onclick=()=>abort?.abort();
 $('views').onclick=e=>{const v=e.target.dataset.v;if(!v)return;view=v;for(const b of $('views').querySelectorAll('button'))b.classList.toggle('on',b===e.target);refresh()};
 $('range').oninput=drawStage;
@@ -807,7 +935,7 @@ $('apply').onclick=()=>{
     const r=parseSVG($('code').value,sel);if(sel.paths)snapshot();
     sel.paths=r.paths;sel.sw=r.sw;
     const col=$('code').value.match(/stroke="(#[0-9a-f]{6})"/i);if(col)sel.stroke=col[1];
-    selPath=-1;refresh();log('Code apply holo');
+    selPath=-1;refresh();log('Code applied');
   }catch(e){log('Code error: '+e.message)}
 };
 $('copy').onclick=async()=>{
@@ -816,10 +944,13 @@ $('copy').onclick=async()=>{
   $('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy SVG',1200);
 };
 $('dl').onclick=()=>{if(sel?.paths)download(new Blob([svgText(sel,{size:+$('size').value})],{type:'image/svg+xml'}),sel.name+'.svg')};
+const bothFiles=(i,name)=>i.cands.map(c=>({name:name+'-'+(c.model?'gemini':'local')+'.svg',text:svgText(i,{paths:c===i.cands[i.pick]?i.paths:c.paths,sw:c===i.cands[i.pick]?i.sw:c.sw,size:+$('size').value})}));
 $('dlAll').onclick=()=>{
-  const seen={},files=items.filter(i=>i.paths).map(i=>{const n=seen[i.name]=(seen[i.name]||0)+1;return{name:i.name+(n>1?'-'+n:'')+'.svg',text:svgText(i,{size:+$('size').value})}});
+  const seen={},files=items.filter(i=>i.paths).flatMap(i=>{const n=seen[i.name]=(seen[i.name]||0)+1;return bothFiles(i,i.name+(n>1?'-'+n:''))});
   if(files.length)download(zip(files),'icons-svg.zip');
 };
+$('dlBoth').onclick=()=>{if(sel?.paths)download(zip(bothFiles(sel,sel.name)),sel.name+'-svg.zip')};
+addEventListener('beforeunload',e=>{if(items.some(i=>i.paths))e.preventDefault()});
 let saved=[];try{saved=JSON.parse(store.get('gkeys'))||[]}catch{}
 $('remember').checked=saved.length>0;
 (saved.length?saved:['']).forEach(addKeyRow);
